@@ -43,7 +43,7 @@ button{cursor:pointer}
 </style>
 <header class="top">
   <h1 class="ttl"><span id="ttl">Ripasso</span><small id="sub"></small></h1>
-  <button class="gear" id="gear" aria-label="Filtri e impostazioni" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg></button>
+  <div style="display:flex;gap:8px"><button class="gear" id="dice" aria-label="Pianta a caso" title="Pianta a caso"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="15" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="9" r="1.2" fill="currentColor" stroke="none"/><circle cx="9" cy="15" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/></svg></button><button class="gear" id="gear" aria-label="Filtri e impostazioni" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg></button></div>
 </header>
 <div class="prog" title="Piante imparate bene"><i id="bar"></i></div>
 
@@ -407,6 +407,9 @@ function build(){const q=$('q').value.trim().toLowerCase(),w=$('weak').checked;
 function showSfo(){stats();if(!L.length){$('card').classList.add('hide');$('done').classList.remove('hide');$('done').innerHTML='<h2>Nessuna carta</h2><p>Nessuna pianta corrisponde a questi filtri. Cambiali dal pulsante in alto a destra.</p>';$('mid').innerHTML='';return}
   $('done').classList.add('hide');$('card').classList.remove('hide');const p=L[i];cmp=null;seen[p.id]=(seen[p.id]||0)+1;cur=((S[p.id]?.n||0)+seen[p.id]-1)%(p.np||1);flip=false;render(p)}
 function go(d){if(mode!=='sfo'||!L.length)return;const c=$('card');c.classList.add('fade');setTimeout(()=>{i=(i+d+L.length)%L.length;showSfo();c.classList.remove('fade')},140)}
+/* Pianta a caso (in Sfoglia, non tocca i progressi) */
+function aCaso(){if(mode!=='sfo')setMode('sfo');if(!L.length)return;const c=$('card');c.classList.add('fade');setTimeout(()=>{let k=Math.floor(Math.random()*L.length);if(L.length>1&&k===i)k=(k+1)%L.length;i=k;showSfo();c.classList.remove('fade')},140)}
+$('dice').addEventListener('click',aCaso);
 
 function setMode(m){mode=m;saveLocal();document.querySelectorAll('[data-m]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.m===m));
   document.querySelectorAll('.onlySfo').forEach(x=>x.classList.toggle('hide',m!=='sfo'));document.querySelectorAll('.onlyRip').forEach(x=>x.classList.toggle('hide',m!=='rip'));
