@@ -193,7 +193,12 @@ button{cursor:pointer}
     <div id="groupsP"></div>
     <h3>Le piante che sbagli di più</h3>
     <ol class="worst" id="worst"></ol>
-    <p class="meta" id="sync">Versione offline: progressi salvati solo su questo Mac</p>
+    <p class="meta" id="sync">Progressi salvati solo su questo telefono</p>
+    <h3>Backup</h3>
+    <p class="meta" style="margin:0">Salva una copia dei progressi in File o iCloud Drive: ti serve se togli l'app dalla Home o cambi telefono.</p>
+    <p class="meta" id="bkInfo" style="margin:4px 0 0"></p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="inst" id="bkSave">Salva copia</button><button class="inst" id="bkLoad" style="background:var(--leaf)">Ripristina</button></div>
+    <input type="file" id="bkFile" accept=".json,application/json" hidden>
     <button class="inst hide" id="inst">Installa come app sul Mac</button>
     <h3>Foto segnalate</h3>
     <p class="meta" id="fcount" style="margin:0"></p>
@@ -410,6 +415,35 @@ function go(d){if(mode!=='sfo'||!L.length)return;const c=$('card');c.classList.a
 /* Pianta a caso (in Sfoglia, non tocca i progressi) */
 function aCaso(){if(mode!=='sfo')setMode('sfo');if(!L.length)return;const c=$('card');c.classList.add('fade');setTimeout(()=>{let k=Math.floor(Math.random()*L.length);if(L.length>1&&k===i)k=(k+1)%L.length;i=k;showSfo();c.classList.remove('fade')},140)}
 $('dice').addEventListener('click',aCaso);
+/* Backup e ripristino dei progressi */
+function bkInfo(){const t=+localStorage.getItem('piante-ultimo-backup')||0;$('bkInfo').textContent=t?'Ultima copia: '+new Date(t).toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'}):'Nessuna copia salvata finora'}
+async function bkSalva(){
+  try{saveLocal()}catch(e){}
+  const o={app:'planta-plantarum',v:1,data:new Date().toISOString(),chiavi:{}};
+  for(let k=0;k<localStorage.length;k++){const n=localStorage.key(k);if(n&&n.startsWith('piante-')&&n!=='piante-ultimo-backup')o.chiavi[n]=localStorage.getItem(n)}
+  const d=new Date(),nome='planta-backup-'+d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'.json';
+  const blob=new Blob([JSON.stringify(o)],{type:'application/json'});
+  const fatto=()=>{localStorage.setItem('piante-ultimo-backup',String(Date.now()));bkInfo();toast('Copia salvata')};
+  try{const f=new File([blob],nome,{type:'application/json'});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});fatto();return}}
+  catch(e){if(e&&e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);fatto()}
+function bkCarica(file){
+  const r=new FileReader();
+  r.onload=()=>{let o;try{o=JSON.parse(r.result)}catch(e){toast('Questo file non è un backup valido');return}
+    if(!o||o.app!=='planta-plantarum'||!o.chiavi||!o.chiavi[K]){toast('Questo file non è un backup di Planta plantarum');return}
+    const quando=new Date(o.data).toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'});
+    if(!confirm('Sostituire i progressi attuali con la copia del '+quando+'?'))return;
+    const via=[];for(let k=0;k<localStorage.length;k++){const n=localStorage.key(k);if(n&&n.startsWith('piante-')&&n!=='piante-ultimo-backup')via.push(n)}
+    via.forEach(n=>localStorage.removeItem(n));
+    for(const [n,v] of Object.entries(o.chiavi))if(n.startsWith('piante-'))localStorage.setItem(n,v);
+    location.reload()};
+  r.readAsText(file)}
+$('bkSave').addEventListener('click',bkSalva);
+$('bkLoad').addEventListener('click',()=>$('bkFile').click());
+$('bkFile').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)bkCarica(f)});
+bkInfo();
 
 function setMode(m){mode=m;saveLocal();document.querySelectorAll('[data-m]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.m===m));
   document.querySelectorAll('.onlySfo').forEach(x=>x.classList.toggle('hide',m!=='sfo'));document.querySelectorAll('.onlyRip').forEach(x=>x.classList.toggle('hide',m!=='rip'));
