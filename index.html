@@ -36,14 +36,14 @@ button{cursor:pointer}
 <style>
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px 8px}
 .ttl{font:600 24px/1.1 Newsreader,Georgia,serif;margin:0}
-.ttl small{font:400 15px "Atkinson Hyperlegible",sans-serif;color:var(--mut);margin-left:8px}
+.ttl small{display:block;font:400 14px/1.3 "Atkinson Hyperlegible",sans-serif;color:var(--mut);margin:2px 0 0;white-space:nowrap}
 .gear{width:44px;height:44px;flex:none;border-radius:50%;border:1px solid var(--line);background:var(--sheet);display:grid;place-items:center}
 .prog{margin:0 18px 10px;height:4px;background:var(--line);border-radius:4px;overflow:hidden}
 .prog i{display:block;height:100%;width:0;background:var(--leaf);transition:width .4s}
 </style>
 <header class="top">
   <h1 class="ttl"><span id="ttl">Ripasso</span><small id="sub"></small></h1>
-  <div style="display:flex;gap:8px"><button class="gear" id="dice" aria-label="Pianta a caso" title="Pianta a caso"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="15" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="9" r="1.2" fill="currentColor" stroke="none"/><circle cx="9" cy="15" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/></svg></button><button class="gear" id="gear" aria-label="Filtri e impostazioni" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg></button></div>
+  <div style="display:flex;gap:6px;flex:none"><button class="gear" id="lens" aria-label="Cerca una pianta" title="Cerca"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg></button><button class="gear" id="dice" aria-label="Pianta a caso" title="Pianta a caso"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="15" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="9" r="1.2" fill="currentColor" stroke="none"/><circle cx="9" cy="15" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/></svg></button><button class="gear" id="gear" aria-label="Filtri e impostazioni" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg></button></div>
 </header>
 <div class="prog" title="Piante imparate bene"><i id="bar"></i></div>
 
@@ -169,6 +169,20 @@ button{cursor:pointer}
   </div>
 </div>
 <div class="toast hide" id="toast" role="status"></div>
+<div class="set cerca hide" id="cerca">
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="cercaT">
+    <div class="ph2"><h2 id="cercaT">Cerca una pianta</h2><button class="x" id="closeCerca" aria-label="Chiudi">×</button></div>
+    <input type="search" id="cq" placeholder="Nome comune, latino o famiglia" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="Cerca una pianta">
+    <div class="rlist cris" id="cris"></div>
+  </div>
+</div>
+<style>
+.cerca{align-items:flex-start}
+.cerca .panel{border-radius:0 0 18px 18px;padding-top:calc(14px + env(safe-area-inset-top));max-height:100dvh}
+.cris button{display:grid;gap:1px;padding:8px 14px;font-weight:400}
+.cris b{font-weight:700}.cris i{font:italic 15px Newsreader,Georgia,serif;color:var(--mut)}.cris span{font-size:12px;color:var(--mut)}
+.cris p{color:var(--mut);margin:6px 2px}
+</style>
 <div class="set hide" id="set">
   <div class="panel" role="dialog" aria-modal="true" aria-labelledby="setT">
     <div class="ph2"><h2 id="setT">Filtri e impostazioni</h2><button class="x" id="closeSet" aria-label="Chiudi">×</button></div>
@@ -439,6 +453,27 @@ function go(d){if(mode!=='sfo'||!L.length)return;const c=$('card');c.classList.a
 /* Pianta a caso (in Sfoglia, non tocca i progressi) */
 function aCaso(){if(mode!=='sfo')setMode('sfo');if(!L.length)return;const c=$('card');c.classList.add('fade');setTimeout(()=>{let k=Math.floor(Math.random()*L.length);if(L.length>1&&k===i)k=(k+1)%L.length;i=k;showSfo();c.classList.remove('fade')},140)}
 $('dice').addEventListener('click',aCaso);
+/* Cerca al volo */
+const normq=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+function cercaApri(o){$('cerca').classList.toggle('hide',!o);if(o){$('cq').value='';cercaMostra();$('cq').focus()}}
+function cercaRis(){const q=normq($('cq').value.trim());if(q.length<2)return null;const r=[];
+  for(const p of P){const n=normq(p.n),l=normq(p.l);let s=-1;
+    if(n.startsWith(q)||n.includes(' '+q))s=0;else if(l.startsWith(q))s=1;else if(n.includes(q))s=2;else if(l.includes(q))s=3;else if(normq(p.f).includes(q)||normq(p.g).includes(q))s=4;
+    if(s>=0)r.push([s,p])}
+  return r.sort((a,b)=>a[0]-b[0]||a[1].n.localeCompare(b[1].n,'it')).map(x=>x[1])}
+function cercaMostra(){const r=cercaRis();
+  if(!r){$('cris').innerHTML='<p>Scrivi almeno due lettere.</p>';return}
+  if(!r.length){$('cris').innerHTML='<p>Nessuna pianta trovata.</p>';return}
+  $('cris').innerHTML=(r.length>40?`<p>${r.length} piante: ecco le prime 40, scrivi qualche lettera in più.</p>`:'')+r.slice(0,40).map(p=>`<button data-id="${p.id}"><b>${esc(p.n)}</b><i>${esc(p.l)}</i><span>${esc(CAT[p.c]||'')} · ${esc(p.g||'')}</span></button>`).join('')}
+function apriScheda(p){cercaApri(false);$('cq').blur();if(mode!=='sfo')setMode('sfo');
+  let k=L.findIndex(x=>x.id===p.id);if(k<0){k=L.length?i+1:0;L.splice(k,0,p)}
+  i=k;showSfo();flip=true;render(p)}
+$('lens').addEventListener('click',()=>cercaApri(true));
+$('closeCerca').addEventListener('click',()=>cercaApri(false));
+$('cerca').addEventListener('click',e=>{if(e.target.id==='cerca')cercaApri(false)});
+$('cq').addEventListener('input',cercaMostra);
+$('cq').addEventListener('keydown',e=>{if(e.key==='Enter'){const r=cercaRis();if(r&&r.length)apriScheda(r[0])}else if(e.key==='Escape')cercaApri(false)});
+$('cris').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(b)apriScheda(P[+b.dataset.id])});
 /* Backup e ripristino dei progressi */
 function bkInfo(){const t=+localStorage.getItem('piante-ultimo-backup')||0;$('bkInfo').textContent=t?'Ultima copia: '+new Date(t).toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'}):'Nessuna copia salvata finora'}
 async function bkSalva(){
