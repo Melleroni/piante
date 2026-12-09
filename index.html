@@ -374,6 +374,30 @@ function setControls(){const m=$('mid');
   $('bFlip')?.addEventListener('click',doFlip);m.querySelectorAll('[data-q]').forEach(b=>b.addEventListener('click',()=>answer(+b.dataset.q)))}
 function doFlip(){const p=mode==='rip'?P[cardId]:L[i];if(!p)return;if(mode==='rip'&&quiz){if(quiz.chosen==null)return;}flip=!flip;render(p)}
 function altPhoto(){const p=mode==='rip'?P[cardId]:L[i];if(!p||(p.np||1)<2)return;cur=(cur+1)%p.np;render(p)}
+/* Trascinamento laterale tra le foto */
+(function(){
+  const ph=document.getElementById('ph'),im=document.getElementById('img'),card=document.getElementById('card');
+  let x0=null,y0=0,dx=0,attivo=false,trascinato=false;
+  const pianta=()=>mode==='rip'?P[cardId]:L[i];
+  const nFoto=()=>{const p=pianta();return p?(p.np||1):1};
+  const sposta=(x,t)=>{im.style.transition=t?'transform '+t+'ms ease-out':'none';im.style.transform=x?'translateX('+x+'px)':''};
+  ph.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;x0=e.clientX;y0=e.clientY;dx=0;attivo=false;trascinato=false});
+  ph.addEventListener('pointermove',e=>{
+    if(x0===null)return;
+    const mx=e.clientX-x0,my=e.clientY-y0;
+    if(!attivo){if(Math.abs(mx)<8)return;if(Math.abs(my)>Math.abs(mx)){x0=null;return}attivo=true;trascinato=true;try{ph.setPointerCapture(e.pointerId)}catch(_){}}
+    dx=nFoto()<2?mx*0.25:mx;sposta(dx,0)});
+  function fine(){
+    if(x0===null)return;x0=null;if(!attivo)return;attivo=false;
+    const w=ph.clientWidth,p=pianta();
+    if(p&&nFoto()>1&&Math.abs(dx)>Math.min(80,w*0.2)){
+      const dir=dx<0?1:-1;sposta(-dir*w,160);
+      setTimeout(()=>{cur=(cur+dir+p.np)%p.np;render(p);sposta(dir*w,0);requestAnimationFrame(()=>requestAnimationFrame(()=>sposta(0,200)))},160);
+    }else sposta(0,200);
+    dx=0}
+  ph.addEventListener('pointerup',fine);ph.addEventListener('pointercancel',fine);
+  card.addEventListener('click',e=>{if(trascinato){trascinato=false;e.stopPropagation();e.preventDefault()}},true);
+})();
 
 /* sfoglia */
 function shuffle(a){for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a}
@@ -427,6 +451,10 @@ Promise.resolve(PIANTE).then(async d=>{P=d;loadPairs([[25,29,"La Maranta ha fogl
 
 
 </script>
+<style>
+.photo{touch-action:pan-y;overflow:hidden;-webkit-user-select:none;user-select:none}
+.photo img{will-change:transform;-webkit-user-drag:none}
+</style>
 <style>
 html{-webkit-text-size-adjust:100%;touch-action:manipulation}
 #offline{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 6px);z-index:50;background:var(--sheet);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:13px;color:var(--mut);box-shadow:0 1px 4px rgba(31,43,36,.08)}
