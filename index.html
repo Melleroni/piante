@@ -328,7 +328,15 @@ function answer(q){if(mode!=='rip'||!flip||cardId==null)return;const id=cardId,n
 let quiz=null;const qmode=()=>$('qmode').value;
 function rnd(seed){let x=seed>>>0||1;return()=>{x^=x<<13;x>>>=0;x^=x>>17;x^=x<<5;x>>>=0;return x/4294967296}}
 function pickD(p,pool,n,r){const out=[],seen=new Set([p.n]);const sh=pool.slice().sort(()=>r()-.5);for(const o of sh){if(out.length>=n)break;if(!seen.has(o.n)){seen.add(o.n);out.push(o)}}return out}
-function makeQuiz(p){const s=S[p.id]||{n:0,b:0},r=rnd(p.id*7919+(s.n||0)*104729+1);
+function makeQuiz(p){const s=S[p.id]||{n:0,b:0},b=makeQuizBase(p);if((s.b||0)<2)return b;const t=(s.n||0)%4;
+  if(t===2&&b.type==='nome')return Object.assign(b,{type:'foto',q:'Qual è questa pianta?'});
+  if(t===3)return {type:'scrivi',q:'Come si chiama?',opts:[{t:p.n,i:p.l}],ans:0,chosen:null};
+  return b}
+function lev(a,b){const m=a.length,n=b.length;let r=Array.from({length:n+1},(_,j)=>j);for(let i2=1;i2<=m;i2++){const q=[i2];for(let j=1;j<=n;j++)q[j]=Math.min(r[j]+1,q[j-1]+1,r[j-1]+(a[i2-1]===b[j-1]?0:1));r=q}return r[n]}
+function nomeGiusto(v,p){const pulisci=s=>normq(s).replace(/[()'"‘’.,]/g,' ').replace(/\s+/g,' ').trim();const x=pulisci(v);if(!x)return false;const c=new Set();const add=s=>{s=pulisci(s);if(s)c.add(s)};
+  add(p.n);p.n.split(/[\/,]| o /).forEach(add);const lat=p.l.replace(/'.*?'/g,'').replace(/\s+spp\.?/,'').replace(/×/g,'').replace(/\s+(var|subsp)\..*$/,'').trim();add(lat);const gen=lat.split(' ')[0];if(gen.length>=4)add(gen);
+  for(const k of c){const tol=k.length<=4?0:k.length<=7?1:2;if(lev(x,k)<=tol)return true}return false}
+function makeQuizBase(p){const s=S[p.id]||{n:0,b:0},r=rnd(p.id*7919+(s.n||0)*104729+1);
   const cls={luce:v=>{v=v.toLowerCase();return /ombra|poca luce/.test(v)&&!/sole|intensa/.test(v)?0:/indirett|mezz|media/.test(v)?1:2},
     acqua:v=>{v=v.toLowerCase();return /pochissima|poca|completamente asciutt|bagna e asciuga/.test(v)?0:/abbondante|sempre|costante|mai lasciar|risaie|paludi|acqua salmastra/.test(v)?2:1},
     temp:v=>{v=v.toLowerCase();if(/gelo|resiste al freddo/.test(v))return 0;const m=v.match(/(-?\d+)\s*-\s*\d+\s*°c|sopra i?\s*(-?\d+)/);const n=m?+(m[1]??m[2]):10;return n>=15?2:1}};
@@ -342,7 +350,7 @@ function makeQuiz(p){const s=S[p.id]||{n:0,b:0},r=rnd(p.id*7919+(s.n||0)*104729+
   if(d.length<3)d=d.concat(pickD(p,P.filter(o=>o.c===p.c&&o.id!==p.id&&!d.includes(o)&&!d.some(x=>x.n===o.n)),3-d.length,r));
   const opts=[p,...d].sort(()=>r()-.5);return {type:'nome',q:'Che pianta è?',opts:opts.map(o=>({t:o.n,i:o.l,id:o.id})),ans:opts.indexOf(p),chosen:null}}
 function choose(k){if(!quiz||quiz.chosen!=null||mode!=='rip')return;quiz.chosen=k;flip=true;
-  if(k!==quiz.ans&&quiz.type==='nome'){const w=quiz.opts[k].id,s=S[cardId]||{};const x=(s.x||[]).filter(v=>v!==w);x.unshift(w);quiz.conf=x.slice(0,3)}
+  if(k!==quiz.ans&&(quiz.type==='nome'||quiz.type==='foto')&&quiz.opts[k]&&quiz.opts[k].id!=null){const w=quiz.opts[k].id,s=S[cardId]||{};const x=(s.x||[]).filter(v=>v!==w);x.unshift(w);quiz.conf=x.slice(0,3)}
   render(P[cardId])}
 function nextCard(keep){const q=queue();
   if(keep&&cardId!=null&&q.some(p=>p.id===cardId)){stats();return}
@@ -390,16 +398,29 @@ function setControls(){const m=$('mid');
   if(mode==='sfo'){m.innerHTML=`<div class="nav3"><button class="b1" id="prev" aria-label="Carta precedente">‹</button><button class="b2" id="bFlip">${flip?'Torna alla foto':'Gira la carta'}</button><button class="b1" id="next" aria-label="Carta successiva">›</button></div>`;
     $('prev').addEventListener('click',()=>go(-1));$('next').addEventListener('click',()=>go(1))}
   else if(cardId==null){m.innerHTML=''}
+  else if(quiz&&quiz.chosen==null&&quiz.type==='foto'){const p=P[cardId];
+    m.innerHTML=`<p class="q">Qual è <b>${esc(p.n)}</b>?</p>${normq(p.n)!==normq(p.l)?`<p class="qlat">${esc(p.l)}</p>`:''}<button class="dunno" id="dunno">Non lo so</button>`;$('dunno').addEventListener('click',()=>choose(-1))}
+  else if(quiz&&quiz.chosen==null&&quiz.type==='scrivi'){
+    m.innerHTML=`<p class="q">Come si chiama?</p><form class="scr" id="scr"><input id="scrIn" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Nome comune o latino" aria-label="Nome della pianta"><button>Verifica</button></form><button class="dunno" id="dunno">Non lo so</button>`;
+    $('scr').addEventListener('submit',e=>{e.preventDefault();const v=$('scrIn').value.trim();if(!v)return;$('scrIn').blur();quiz.opts[1]={t:v};choose(nomeGiusto(v,P[cardId])?0:1)});
+    $('dunno').addEventListener('click',()=>choose(-1))}
   else if(quiz&&quiz.chosen==null){
     m.innerHTML=`<p class="q">${esc(quiz.q)}</p><div class="opts">`+quiz.opts.map((o,k)=>`<button data-o="${k}">${esc(o.t)}${o.i?`<i>${esc(o.i)}</i>`:''}</button>`).join('')+`</div><button class="dunno" id="dunno">Non lo so</button>`;
     m.querySelectorAll('[data-o]').forEach(b=>b.addEventListener('click',()=>choose(+b.dataset.o)));$('dunno').addEventListener('click',()=>choose(-1))}
   else if(quiz){const ok=quiz.chosen===quiz.ans,right=quiz.opts[quiz.ans].t,mine=quiz.chosen>=0?quiz.opts[quiz.chosen].t:null;
-    m.innerHTML=(ok?`<p class="res">${CHECK}Esatto: ${esc(right)}</p>`:`<p class="res ko">${mine?'Hai scelto '+esc(mine)+'. ':''}Era ${esc(right)}</p>`)+
-      `<div class="btns">`+(ok?`<button class="b1" data-q="1">Ero indeciso<small>tra ${esc(fmt(plan(cardId,1).d))}</small></button><button class="b2" data-q="2">Avanti<small>tra ${esc(fmt(plan(cardId,2).d))}</small></button>`:(quiz.type==='nome'&&quiz.chosen>=0?`<button class="b1" id="cmpBtn">Confrontale</button><button class="b2" data-q="0">Avanti<small>la rivedi tra ${esc(fmt(plan(cardId,0).d))}</small></button>`:`<button class="b2 wide" data-q="0">Avanti<small>la rivedi tra ${esc(fmt(plan(cardId,0).d))}</small></button>`))+`</div>`}
+    m.innerHTML=(ok?`<p class="res">${CHECK}Esatto: ${esc(right)}</p>`:`<p class="res ko">${mine?(quiz.type==='scrivi'?'Hai scritto «'+esc(mine)+'». ':'Hai scelto '+esc(mine)+'. '):''}Era ${esc(right)}</p>`)+
+      `<div class="btns">`+(ok?`<button class="b1" data-q="1">Ero indeciso<small>tra ${esc(fmt(plan(cardId,1).d))}</small></button><button class="b2" data-q="2">Avanti<small>tra ${esc(fmt(plan(cardId,2).d))}</small></button>`:((quiz.type==='nome'||quiz.type==='foto')&&quiz.chosen>=0?`<button class="b1" id="cmpBtn">Confrontale</button><button class="b2" data-q="0">Avanti<small>la rivedi tra ${esc(fmt(plan(cardId,0).d))}</small></button>`:`<button class="b2 wide" data-q="0">Avanti<small>la rivedi tra ${esc(fmt(plan(cardId,0).d))}</small></button>`))+`</div>`}
   else if(!flip){m.innerHTML='<p class="q">Che pianta è?</p><div class="btns"><button class="b2 wide" id="bFlip">Mostra il cartellino</button></div>'}
   else{m.innerHTML='<p class="q">Come è andata?</p><div class="btns three">'+[0,1,2].map(q=>`<button class="${q===2?'b2':'b1'}${q===0?' bko':''}" data-q="${q}">${['Sbagliata','Difficile','Giusta'][q]}<small>tra ${esc(fmt(plan(cardId,q).d))}</small></button>`).join('')+'</div>'}
+  griglia();
   $('cmpBtn')?.addEventListener('click',()=>showCompare(cardId,quiz.opts[quiz.chosen].id,true));
   $('bFlip')?.addEventListener('click',doFlip);m.querySelectorAll('[data-q]').forEach(b=>b.addEventListener('click',()=>answer(+b.dataset.q)))}
+function griglia(){const fr=$('front'),vecchia=$('g4');
+  if(mode==='rip'&&cardId!=null&&quiz&&quiz.type==='foto'&&quiz.chosen==null){fr.classList.add('rev');const chiave=cardId+':'+quiz.opts.map(o=>o.id).join(',');
+    if(vecchia&&vecchia.dataset.k===chiave)return;vecchia?.remove();const g=document.createElement('div');g.className='g4';g.id='g4';g.dataset.k=chiave;
+    g.innerHTML=quiz.opts.map((o,k)=>`<button data-g="${k}" aria-label="Foto ${k+1}"><img src="img/${o.id}a.jpg" alt=""><span>${k+1}</span></button>`).join('');
+    g.addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b){e.stopPropagation();choose(+b.dataset.g)}});$('ph').appendChild(g)}
+  else{fr.classList.remove('rev');vecchia?.remove()}}
 function doFlip(){const p=mode==='rip'?P[cardId]:L[i];if(!p)return;if(mode==='rip'&&quiz){if(quiz.chosen==null)return;}flip=!flip;render(p)}
 function altPhoto(){const p=mode==='rip'?P[cardId]:L[i];if(!p||(p.np||1)<2)return;cur=(cur+1)%p.np;render(p)}
 /* Gesti sulla foto: trascina di lato per cambiarla, due dita per ingrandire */
@@ -418,7 +439,7 @@ function altPhoto(){const p=mode==='rip'?P[cardId]:L[i];if(!p||(p.np||1)<2)retur
   const centro=()=>{const r=ph.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]};
   const mezzo=()=>{const a=[...dita.values()];return [(a[0][0]+a[1][0])/2,(a[0][1]+a[1][1])/2,Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1])]};
   ph.addEventListener('pointerdown',e=>{
-    if(e.pointerType==='mouse'&&e.button!==0)return;
+    if(e.pointerType==='mouse'&&e.button!==0)return;if(e.target.closest('.g4'))return;
     dita.set(e.pointerId,[e.clientX,e.clientY]);try{ph.setPointerCapture(e.pointerId)}catch(_){}
     if(dita.size===2){
       if(attivo){attivo=false;sposta(0,150)}x0=null;
@@ -558,6 +579,16 @@ Promise.resolve(PIANTE).then(async d=>{P=d;loadPairs([[25,29,"La Maranta ha fogl
 </script>
 <style>
 .photo.zoom{touch-action:none}
+.g4{position:absolute;inset:0;z-index:3;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:6px;padding:6px;background:var(--soft)}
+.g4 button{position:relative;padding:0;border:2px solid var(--line);border-radius:6px;background:#fff;overflow:hidden;min-height:0}
+.g4 button:active{border-color:var(--stamp)}
+.g4 img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.g4 span{position:absolute;left:6px;top:6px;background:rgb(31 43 36/.75);color:#fff;border-radius:10px;font-size:12px;padding:1px 8px}
+.front.rev .alt,.front.rev .flag,.front.rev .strip{display:none}
+.qlat{text-align:center;font:italic 16px Newsreader,Georgia,serif;color:var(--mut);margin:-6px 0 8px}
+.scr{display:flex;gap:8px;margin:0 0 4px}
+.scr input{flex:1;min-height:52px;border-radius:10px;border:1.5px solid var(--line);background:var(--sheet);padding:0 12px;font-size:17px}
+.scr button{min-height:52px;border-radius:10px;border:0;background:var(--leaf);color:#fff;font-weight:700;padding:0 18px}
 .photo{touch-action:pan-y;overflow:hidden;-webkit-user-select:none;user-select:none}
 .photo img{will-change:transform;-webkit-user-drag:none}
 </style>
