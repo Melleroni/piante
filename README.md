@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="icone/icon-512.png" width="140" alt="Logo di Planta plantarum: foglia di monstera su un foglio d'erbario">
+  <img src="icone/icon-512.png" width="140" alt="Logo di Planta plantarum: lettera P con un rametto">
 </p>
 
 <h1 align="center">Planta plantarum</h1>
