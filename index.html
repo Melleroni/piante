@@ -46,6 +46,15 @@ button{cursor:pointer}
   <div style="display:flex;gap:6px;flex:none"><button class="gear" id="lens" aria-label="Cerca una pianta" title="Cerca"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg></button><button class="gear" id="dice" aria-label="Pianta a caso" title="Pianta a caso"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="15" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="9" r="1.2" fill="currentColor" stroke="none"/><circle cx="9" cy="15" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/></svg></button><button class="gear" id="gear" aria-label="Filtri e impostazioni" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg></button></div>
 </header>
 <div class="prog" title="Piante imparate bene"><i id="bar"></i></div>
+<style>
+.quick{display:flex;gap:6px;overflow-x:auto;padding:0 14px 10px;flex:none;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.quick::-webkit-scrollbar{display:none}
+.quick button{flex:none;height:34px;padding:0 13px;border-radius:17px;border:1.5px solid var(--line);background:var(--sheet);font-size:14px}
+.quick button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.quick [data-m][aria-pressed=true]{background:var(--leaf);border-color:var(--leaf)}
+.quick .sep{flex:none;width:1.5px;background:var(--line);margin:5px 3px}
+</style>
+<nav class="quick" aria-label="Scelta rapida"><button data-m="rip" aria-pressed="true">Ripasso</button><button data-m="sfo" aria-pressed="false">Sfoglia</button><span class="sep" aria-hidden="true"></span><button data-c="" aria-pressed="true">Tutte</button><button data-c="A" aria-pressed="false">Appartamento</button><button data-c="V" aria-pressed="false">Vivaio</button><button data-c="O" aria-pressed="false">Ortaggi</button><button data-c="F" aria-pressed="false">Forestali</button></nav>
 
 <style>
 .stage{flex:1;min-height:0;padding:0 14px;display:flex;flex-direction:column}
@@ -515,15 +524,15 @@ function progress(){const secs=[['A','Appartamento'],['V','Vivaio'],['O','Ortagg
     for(const g of gs){const ps=P.filter(p=>p.c===c&&p.g===g),tot=ps.length,lb=ps.filter(p=>S[p.id]&&S[p.id].b>=3).length,st=ps.filter(p=>S[p.id]).length;
       h+=`<button class="grow" data-g="${esc(g)}" data-c="${c}"><span class="gn">${esc(g)}</span><span class="gc">${lb} su ${tot}</span><span class="gbar"><i class="g1" style="width:${lb/tot*100}%"></i><i class="g2" style="width:${(st-lb)/tot*100}%"></i></span></button>`}}
   $('groupsP').innerHTML=h;
-  $('groupsP').querySelectorAll('[data-g]').forEach(b=>b.addEventListener('click',()=>{cat=b.dataset.c;document.querySelectorAll('.seg [data-c]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.c===cat));saveLocal();groups();$('grp').value=b.dataset.g;refresh();openSet(false);toast('Ora studi solo: '+b.dataset.g)}));
+  $('groupsP').querySelectorAll('[data-g]').forEach(b=>b.addEventListener('click',()=>{cat=b.dataset.c;document.querySelectorAll('[data-c]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.c===cat));saveLocal();groups();$('grp').value=b.dataset.g;refresh();openSet(false);toast('Ora studi solo: '+b.dataset.g)}));
   const w=P.filter(p=>S[p.id]&&(S[p.id].l||0)>0&&(!cat||p.c===cat)).sort((a,b)=>(S[b.id].l-S[a.id].l)||(S[a.id].b-S[b.id].b)).slice(0,10);
   $('worst').innerHTML=w.length?w.map(p=>`<li><button data-w="${p.id}"><b>${esc(p.n)}</b><i>${esc(p.l)}</i><span class="n">${S[p.id].l} ${S[p.id].l===1?'errore':'errori'}</span></button></li>`).join(''):'<li class="meta">Ancora nessun errore registrato.</li>';
-  $('worst').querySelectorAll('[data-w]').forEach(b=>b.addEventListener('click',()=>{const id=+b.dataset.w;openSet(false);if(mode!=='sfo')setMode('sfo');$('q').value='';$('weak').checked=false;$('mix').checked=false;cat='';document.querySelectorAll('.seg [data-c]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.c===''));saveLocal();$('grp').value='';groups();L=filt();i=Math.max(0,L.findIndex(p=>p.id===id));showSfo();flip=true;render(L[i])}))}
+  $('worst').querySelectorAll('[data-w]').forEach(b=>b.addEventListener('click',()=>{const id=+b.dataset.w;openSet(false);if(mode!=='sfo')setMode('sfo');$('q').value='';$('weak').checked=false;$('mix').checked=false;cat='';document.querySelectorAll('[data-c]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.c===''));saveLocal();$('grp').value='';groups();L=filt();i=Math.max(0,L.findIndex(p=>p.id===id));showSfo();flip=true;render(L[i])}))}
 function openSet(o){if(o)progress();$('set').classList.toggle('hide',!o);$('gear').setAttribute('aria-expanded',o);if(o)$('closeSet').focus()}
 $('gear').addEventListener('click',()=>{flagUI();openSet(true)});$('closeRep').addEventListener('click',()=>openRep(false));$('rep').addEventListener('click',e=>{if(e.target.id==='rep')openRep(false)});
 $('fcopy').addEventListener('click',()=>{const t=Object.values(REP).map(r=>`${r.n} (${r.l}), foto ${r.k+1}: ${r.r}`).join('\n');navigator.clipboard?.writeText(t).then(()=>toast('Elenco copiato'),()=>toast('Copia non riuscita'))});$('closeSet').addEventListener('click',()=>openSet(false));$('set').addEventListener('click',e=>{if(e.target.id==='set')openSet(false)});
 document.querySelectorAll('[data-m]').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.m)));
-document.querySelectorAll('[data-c]').forEach(b=>b.addEventListener('click',()=>{cat=b.dataset.c;document.querySelectorAll('[data-c]').forEach(x=>x.setAttribute('aria-pressed',x===b));saveLocal();groups();refresh()}));
+document.querySelectorAll('[data-c]').forEach(b=>b.addEventListener('click',()=>{cat=b.dataset.c;document.querySelectorAll('[data-c]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.c===cat));saveLocal();groups();refresh()}));
 $('grp').addEventListener('change',refresh);$('q').addEventListener('input',build);$('weak').addEventListener('change',build);$('mix').addEventListener('change',build);
 try{$('qmode').value=localStorage.getItem(K+'-qmode')||'attivo'}catch(e){}
 $('qmode').addEventListener('change',()=>{try{localStorage.setItem(K+'-qmode',$('qmode').value)}catch(e){}cardId=null;nextCard(false)});
