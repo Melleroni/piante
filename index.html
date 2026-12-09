@@ -55,7 +55,7 @@ button{cursor:pointer}
 .quick [data-m][aria-pressed=true]{background:var(--leaf);border-color:var(--leaf)}
 .quick .sep{flex:none;width:1.5px;background:var(--line);margin:5px 3px}
 </style>
-<nav class="quick" aria-label="Scelta rapida"><button data-m="rip" aria-pressed="true">Ripasso</button><button data-m="sfo" aria-pressed="false">Sfoglia</button><span class="sep" aria-hidden="true"></span><button data-c="" aria-pressed="true">Tutte</button><button data-c="A" aria-pressed="false">Appartamento</button><button data-c="V" aria-pressed="false">Vivaio</button><button data-c="O" aria-pressed="false">Ortaggi</button><button data-c="F" aria-pressed="false">Forestali</button></nav>
+<nav class="quick" aria-label="Scelta rapida"><button data-m="rip" aria-pressed="true">Ripasso</button><button data-m="sfo" aria-pressed="false">Sfoglia</button><button id="trofBtn" class="trofb">Collezione</button><span class="sep" aria-hidden="true"></span><button data-c="" aria-pressed="true">Tutte</button><button data-c="A" aria-pressed="false">Appartamento</button><button data-c="V" aria-pressed="false">Vivaio</button><button data-c="O" aria-pressed="false">Ortaggi</button><button data-c="F" aria-pressed="false">Forestali</button></nav>
 
 <style>
 .stage{flex:1;min-height:0;padding:0 14px;display:flex;flex-direction:column}
@@ -199,6 +199,26 @@ button{cursor:pointer}
 .cris b{font-weight:700}.cris i{font:italic 15px Newsreader,Georgia,serif;color:var(--mut)}.cris span{font-size:12px;color:var(--mut)}
 .cris p{color:var(--mut);margin:6px 2px}
 </style>
+<div class="set cerca hide" id="trof">
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="trofT">
+    <div class="ph2"><h2 id="trofT">Collezione</h2><button class="x" id="closeTrof" aria-label="Chiudi">×</button></div>
+    <p class="meta" style="margin:0" id="trofTot"></p>
+    <div class="prog" style="margin:8px 0 4px"><i id="trofBar"></i></div>
+    <p class="meta" style="margin:4px 0 0">Una pianta entra nella collezione quando la ricordi dopo 7 giorni (livello 3). Tocca una pianta per aprire la scheda.</p>
+    <div id="trofLista"></div>
+  </div>
+</div>
+<style>
+.quick .trofb{border-color:var(--stamp);color:var(--stamp);font-weight:700}
+.tsez{font:600 18px Newsreader,Georgia,serif;margin:18px 0 8px;display:flex;justify-content:space-between;align-items:baseline}.tsez span{font:400 13px "Atkinson Hyperlegible",sans-serif;color:var(--mut)}
+.tgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.tgrid button{padding:0;border:1px solid var(--line);border-radius:8px;background:var(--sheet);overflow:hidden;text-align:left;display:flex;flex-direction:column}
+.tgrid .ph3{aspect-ratio:1;background:var(--soft);display:grid;place-items:center;width:100%;position:relative}
+.tgrid img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tgrid b{font-size:11px;line-height:1.2;padding:4px 5px 5px;font-weight:700;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;min-height:31px}
+.tgrid .no{opacity:.75}.tgrid .no b{color:var(--mut);font-weight:400}
+.tgrid .no svg{width:38%;height:38%;color:#C9CFC6}
+</style>
 <div class="set hide" id="set">
   <div class="panel" role="dialog" aria-modal="true" aria-labelledby="setT">
     <div class="ph2"><h2 id="setT">Filtri e impostazioni</h2><button class="x" id="closeSet" aria-label="Chiudi">×</button></div>
@@ -335,7 +355,7 @@ function queue(){const now=Date.now(),F=filt();
 function fmt(ms){if(ms<DAY)return Math.round(ms/MIN)+' min';const d=Math.round(ms/DAY);return d+(d===1?' giorno':' giorni')}
 function plan(id,q){const s=S[id]||{b:0};if(q===0)return {b:0,d:IV[0]};if(q===1){const b=Math.max(1,s.b);return {b,d:Math.max(DAY,IV[b]/2)}}const b=Math.min((s.b||0)+1,6);return {b,d:IV[b]}}
 function answer(q){if(mode!=='rip'||!flip||cardId==null)return;const id=cardId,now=Date.now(),isNew=!S[id],pl=plan(id,q),s=S[id]||{b:0,n:0,l:0};
-  S[id]={b:pl.b,d:now+pl.d,n:(s.n||0)+1,l:(s.l||0)+(q===0?1:0),t:now};registraGiorno(pl.b>=3&&(s.b||0)<3);if(quiz&&quiz.conf)S[id].x=quiz.conf;else if(s.x)S[id].x=s.x;put('c'+id,S[id]);
+  S[id]={b:pl.b,d:now+pl.d,n:(s.n||0)+1,l:(s.l||0)+(q===0?1:0),t:now};registraGiorno(pl.b>=3&&(s.b||0)<3);if(pl.b>=3)sblocca(id);if(quiz&&quiz.conf)S[id].x=quiz.conf;else if(s.x)S[id].x=s.x;put('c'+id,S[id]);
   if(isNew){if(meta.day!==today()){meta.day=today();meta.nuove=0}meta.nuove++;meta.t=now;put('meta',meta)}
   nextCard(false)}
 let quiz=null;const qmode=()=>$('qmode').value;
@@ -496,6 +516,26 @@ function go(d){if(mode!=='sfo'||!L.length)return;const c=$('card');c.classList.a
 /* Pianta a caso (in Sfoglia, non tocca i progressi) */
 function aCaso(){if(mode!=='sfo')setMode('sfo');if(!L.length)return;const c=$('card');c.classList.add('fade');setTimeout(()=>{let k=Math.floor(Math.random()*L.length);if(L.length>1&&k===i)k=(k+1)%L.length;i=k;showSfo();c.classList.remove('fade')},140)}
 $('dice').addEventListener('click',aCaso);
+/* Collezione: piante sbloccate al livello 3 */
+const TK='piante-trofei';
+function trofei(){try{const t=JSON.parse(localStorage.getItem(TK)||'null');if(t)return t}catch(e){}
+  const t={};for(const [id,v] of Object.entries(S))if(v&&v.b>=3)t[id]=v.t||Date.now();try{localStorage.setItem(TK,JSON.stringify(t))}catch(e){}return t}
+function sblocca(id){const t=trofei();if(t[id])return;t[id]=Date.now();try{localStorage.setItem(TK,JSON.stringify(t))}catch(e){}
+  setTimeout(()=>toast('Nuova pianta nella collezione: '+P[id].n),450)}
+const SAGOMA='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 22c-.6-3-.6-6 0-9C9 12 5.5 9.5 5 4c5 .3 8.2 3 9 7 .8-3 3-5 6-5.5-.3 4.5-3 7.4-7 8-.4 2.8-.4 5.6 0 8.5z"/></svg>';
+function trofApri(o){$('trof').classList.toggle('hide',!o);if(!o)return;const t=trofei(),n=Object.keys(t).length;
+  $('trofTot').textContent=`${n} di ${P.length} piante sbloccate`;$('trofBar').style.width=(n/P.length*100)+'%';
+  let html='';for(const [c,lab] of [['A','Appartamento'],['V','Vivaio'],['O','Ortaggi e agricoltura'],['F','Forestali']]){
+    const ps=P.filter(p=>p.c===c),k=ps.filter(p=>t[p.id]).length;
+    const ord=ps.slice().sort((a,b)=>(t[b.id]?1:0)-(t[a.id]?1:0)||a.id-b.id);
+    html+=`<h3 class="tsez">${lab}<span>${k} di ${ps.length}</span></h3><div class="tgrid">`+ord.map(p=>t[p.id]
+      ?`<button data-t="${p.id}"><span class="ph3"><img loading="lazy" src="img/${p.id}a.jpg" alt=""></span><b>${esc(p.n)}</b></button>`
+      :`<button class="no" data-t="${p.id}" aria-label="Pianta da scoprire"><span class="ph3">${SAGOMA}</span><b>N. ${String(p.id+1).padStart(4,'0')}</b></button>`).join('')+'</div>'}
+  $('trofLista').innerHTML=html}
+$('trofBtn').addEventListener('click',()=>trofApri(true));
+$('closeTrof').addEventListener('click',()=>trofApri(false));
+$('trof').addEventListener('click',e=>{if(e.target.id==='trof'){trofApri(false);return}const b=e.target.closest('[data-t]');if(!b)return;
+  if(b.classList.contains('no')){toast('Si sblocca quando la ricordi dopo 7 giorni');return}trofApri(false);apriScheda(P[+b.dataset.t])});
 /* Costanza: serie di giorni, calendario, numero sull'icona */
 const GK='piante-giorni';
 const chiaveG=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
