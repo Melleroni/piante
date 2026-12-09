@@ -379,20 +379,42 @@ function setControls(){const m=$('mid');
   $('bFlip')?.addEventListener('click',doFlip);m.querySelectorAll('[data-q]').forEach(b=>b.addEventListener('click',()=>answer(+b.dataset.q)))}
 function doFlip(){const p=mode==='rip'?P[cardId]:L[i];if(!p)return;if(mode==='rip'&&quiz){if(quiz.chosen==null)return;}flip=!flip;render(p)}
 function altPhoto(){const p=mode==='rip'?P[cardId]:L[i];if(!p||(p.np||1)<2)return;cur=(cur+1)%p.np;render(p)}
-/* Trascinamento laterale tra le foto */
+/* Gesti sulla foto: trascina di lato per cambiarla, due dita per ingrandire */
 (function(){
   const ph=document.getElementById('ph'),im=document.getElementById('img'),card=document.getElementById('card');
+  const dita=new Map();
   let x0=null,y0=0,dx=0,attivo=false,trascinato=false;
+  let z=1,tx=0,ty=0,pz=null,pan=null;
   const pianta=()=>mode==='rip'?P[cardId]:L[i];
   const nFoto=()=>{const p=pianta();return p?(p.np||1):1};
   const sposta=(x,t)=>{im.style.transition=t?'transform '+t+'ms ease-out':'none';im.style.transform=x?'translateX('+x+'px)':''};
-  ph.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;x0=e.clientX;y0=e.clientY;dx=0;attivo=false;trascinato=false});
+  const limita=()=>{const mx=(z-1)*ph.clientWidth/2,my=(z-1)*ph.clientHeight/2;tx=Math.max(-mx,Math.min(mx,tx));ty=Math.max(-my,Math.min(my,ty))};
+  const zoomUI=t=>{im.style.transition=t?'transform '+t+'ms ease-out':'none';im.style.transform=z>1?'translate('+tx+'px,'+ty+'px) scale('+z+')':'';ph.classList.toggle('zoom',z>1)};
+  const azzera=t=>{z=1;tx=0;ty=0;pz=null;pan=null;zoomUI(t)};
+  new MutationObserver(()=>{if(z>1)azzera(0)}).observe(im,{attributes:true,attributeFilter:['src']});
+  const centro=()=>{const r=ph.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]};
+  const mezzo=()=>{const a=[...dita.values()];return [(a[0][0]+a[1][0])/2,(a[0][1]+a[1][1])/2,Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1])]};
+  ph.addEventListener('pointerdown',e=>{
+    if(e.pointerType==='mouse'&&e.button!==0)return;
+    dita.set(e.pointerId,[e.clientX,e.clientY]);try{ph.setPointerCapture(e.pointerId)}catch(_){}
+    if(dita.size===2){
+      if(attivo){attivo=false;sposta(0,150)}x0=null;
+      const [mx,my,d]=mezzo(),[cx,cy]=centro();
+      pz={d,z0:z,qx:(mx-cx-tx)/z,qy:(my-cy-ty)/z};pan=null;trascinato=true;return}
+    if(z>1){pan={x:e.clientX,y:e.clientY,tx,ty,mosso:false};return}
+    x0=e.clientX;y0=e.clientY;dx=0;attivo=false;trascinato=false});
   ph.addEventListener('pointermove',e=>{
+    if(!dita.has(e.pointerId))return;dita.set(e.pointerId,[e.clientX,e.clientY]);
+    if(pz&&dita.size>=2){const [mx,my,d]=mezzo(),[cx,cy]=centro();z=Math.max(1,Math.min(4,pz.z0*d/pz.d));tx=mx-cx-z*pz.qx;ty=my-cy-z*pz.qy;limita();zoomUI(0);return}
+    if(pan){const ddx=e.clientX-pan.x,ddy=e.clientY-pan.y;if(Math.abs(ddx)+Math.abs(ddy)>6){pan.mosso=true;trascinato=true}tx=pan.tx+ddx;ty=pan.ty+ddy;limita();zoomUI(0);return}
     if(x0===null)return;
     const mx=e.clientX-x0,my=e.clientY-y0;
-    if(!attivo){if(Math.abs(mx)<8)return;if(Math.abs(my)>Math.abs(mx)){x0=null;return}attivo=true;trascinato=true;try{ph.setPointerCapture(e.pointerId)}catch(_){}}
+    if(!attivo){if(Math.abs(mx)<8)return;if(Math.abs(my)>Math.abs(mx)){x0=null;return}attivo=true;trascinato=true}
     dx=nFoto()<2?mx*0.25:mx;sposta(dx,0)});
-  function fine(){
+  function fine(e){
+    dita.delete(e.pointerId);
+    if(pz){if(dita.size<2){pz=null;if(z<1.1)azzera(150);else if(dita.size===1){const [p]=[...dita.values()];pan={x:p[0],y:p[1],tx,ty,mosso:true}}}return}
+    if(pan){if(!dita.size)pan=null;return}
     if(x0===null)return;x0=null;if(!attivo)return;attivo=false;
     const w=ph.clientWidth,p=pianta();
     if(p&&nFoto()>1&&Math.abs(dx)>Math.min(80,w*0.2)){
@@ -401,7 +423,9 @@ function altPhoto(){const p=mode==='rip'?P[cardId]:L[i];if(!p||(p.np||1)<2)retur
     }else sposta(0,200);
     dx=0}
   ph.addEventListener('pointerup',fine);ph.addEventListener('pointercancel',fine);
-  card.addEventListener('click',e=>{if(trascinato){trascinato=false;e.stopPropagation();e.preventDefault()}},true);
+  card.addEventListener('click',e=>{
+    if(trascinato){trascinato=false;e.stopPropagation();e.preventDefault();return}
+    if(z>1&&e.target.closest('#ph')){azzera(200);e.stopPropagation();e.preventDefault()}},true);
 })();
 
 /* sfoglia */
@@ -489,6 +513,7 @@ Promise.resolve(PIANTE).then(async d=>{P=d;loadPairs([[25,29,"La Maranta ha fogl
 
 </script>
 <style>
+.photo.zoom{touch-action:none}
 .photo{touch-action:pan-y;overflow:hidden;-webkit-user-select:none;user-select:none}
 .photo img{will-change:transform;-webkit-user-drag:none}
 </style>
