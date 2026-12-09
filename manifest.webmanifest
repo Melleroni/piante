@@ -1,6 +1,6 @@
 {
-  "name": "Flashcard piante",
-  "short_name": "Piante",
+  "name": "Planta plantarum",
+  "short_name": "Planta",
   "lang": "it",
   "start_url": "./",
   "scope": "./",
@@ -8,7 +8,15 @@
   "background_color": "#F6F7F2",
   "theme_color": "#F6F7F2",
   "icons": [
-    { "src": "icone/icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icone/icon-512.png", "sizes": "512x512", "type": "image/png" }
+    {
+      "src": "icone/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icone/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
   ]
 }
