@@ -159,6 +159,12 @@ button{cursor:pointer}
 .stats b{display:block;font:600 26px/1.1 Newsreader,Georgia,serif}
 .stats span{font-size:13px;color:var(--mut)}
 .meta{font-size:14px;color:var(--mut);margin:10px 0 0}
+.serie{display:flex;align-items:baseline;gap:8px}.serie b{font:600 34px/1 Newsreader,Georgia,serif;color:var(--leaf)}.serie span{color:var(--mut);font-size:14px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px;max-width:300px}
+.cal i{font-style:normal;font-size:11px;color:var(--mut);text-align:center}
+.cal span{aspect-ratio:1;border-radius:4px;background:var(--soft);border:1px solid var(--line)}
+.cal .l1{background:#CFE0D4;border-color:#CFE0D4}.cal .l2{background:#9DBFA8;border-color:#9DBFA8}.cal .l3{background:var(--leaf);border-color:var(--leaf)}
+.cal .oggi{outline:2px solid var(--ink);outline-offset:1px}.cal .fut{background:none;border-style:dashed}
 .gsec{font-size:13px;font-weight:700;color:var(--stamp);margin:14px 0 4px}
 .grow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:8px 0;min-height:44px}
 .grow .gn{font-weight:700;font-size:15px}.grow .gc{font-size:13px;color:var(--mut);white-space:nowrap;align-self:center}
@@ -212,6 +218,12 @@ button{cursor:pointer}
     <h3>Progressi</h3>
     <div class="stats" id="stats"></div>
     <p class="meta" id="pos"></p>
+    <h3>Costanza</h3>
+    <div class="serie" id="serie"></div>
+    <div class="cal" id="cal" aria-label="Giorni di ripasso delle ultime 5 settimane"></div>
+    <p class="meta" id="sett"></p>
+    <button class="inst hide" id="badgeBtn">Mostra il numero sull'icona</button>
+    <p class="meta hide" id="badgeInfo"></p>
     <h3>Per gruppo</h3>
     <div class="legend"><span style="--c:var(--leaf)">imparate bene</span><span style="--c:#9DBFA8">iniziate</span></div>
     <div id="groupsP"></div>
@@ -323,7 +335,7 @@ function queue(){const now=Date.now(),F=filt();
 function fmt(ms){if(ms<DAY)return Math.round(ms/MIN)+' min';const d=Math.round(ms/DAY);return d+(d===1?' giorno':' giorni')}
 function plan(id,q){const s=S[id]||{b:0};if(q===0)return {b:0,d:IV[0]};if(q===1){const b=Math.max(1,s.b);return {b,d:Math.max(DAY,IV[b]/2)}}const b=Math.min((s.b||0)+1,6);return {b,d:IV[b]}}
 function answer(q){if(mode!=='rip'||!flip||cardId==null)return;const id=cardId,now=Date.now(),isNew=!S[id],pl=plan(id,q),s=S[id]||{b:0,n:0,l:0};
-  S[id]={b:pl.b,d:now+pl.d,n:(s.n||0)+1,l:(s.l||0)+(q===0?1:0),t:now};if(quiz&&quiz.conf)S[id].x=quiz.conf;else if(s.x)S[id].x=s.x;put('c'+id,S[id]);
+  S[id]={b:pl.b,d:now+pl.d,n:(s.n||0)+1,l:(s.l||0)+(q===0?1:0),t:now};registraGiorno(pl.b>=3&&(s.b||0)<3);if(quiz&&quiz.conf)S[id].x=quiz.conf;else if(s.x)S[id].x=s.x;put('c'+id,S[id]);
   if(isNew){if(meta.day!==today()){meta.day=today();meta.nuove=0}meta.nuove++;meta.t=now;put('meta',meta)}
   nextCard(false)}
 let quiz=null;const qmode=()=>$('qmode').value;
@@ -368,7 +380,7 @@ function showDone(){const now=Date.now(),F=filt(),soon=F.filter(p=>S[p.id]&&S[p.
   $('more')?.addEventListener('click',()=>{extra+=10;nextCard(false)});
   $('early').addEventListener('click',()=>{const n=Date.now();filt().filter(p=>S[p.id]).sort((a,b)=>S[a.id].d-S[b.id].d).slice(0,15).forEach(p=>{S[p.id]=Object.assign({},S[p.id],{d:n})});nextCard(false)});
   $('tosfo').addEventListener('click',()=>setMode('sfo'))}
-function stats(){const now=Date.now(),F=filt();const due=F.filter(p=>S[p.id]&&S[p.id].d<=now).length;const left=Math.max(0,(meta.lim||20)+extra-meta.nuove);const nuove=Math.min(left,F.filter(p=>!S[p.id]).length);
+function stats(){setTimeout(aggiornaBadge,0);const now=Date.now(),F=filt();const due=F.filter(p=>S[p.id]&&S[p.id].d<=now).length;const left=Math.max(0,(meta.lim||20)+extra-meta.nuove);const nuove=Math.min(left,F.filter(p=>!S[p.id]).length);
   const learned=F.filter(p=>S[p.id]&&S[p.id].b>=3).length,started=F.filter(p=>S[p.id]).length;
   $('stats').innerHTML=[[due,'da ripassare ora'],[nuove,'nuove oggi'],[started,'iniziate'],[learned,'imparate bene']].map(([n,t])=>`<div><b>${n}</b><span>${t}</span></div>`).join('');
   $('ttl').textContent=mode==='rip'?'Ripasso':'Sfoglia';
@@ -484,6 +496,33 @@ function go(d){if(mode!=='sfo'||!L.length)return;const c=$('card');c.classList.a
 /* Pianta a caso (in Sfoglia, non tocca i progressi) */
 function aCaso(){if(mode!=='sfo')setMode('sfo');if(!L.length)return;const c=$('card');c.classList.add('fade');setTimeout(()=>{let k=Math.floor(Math.random()*L.length);if(L.length>1&&k===i)k=(k+1)%L.length;i=k;showSfo();c.classList.remove('fade')},140)}
 $('dice').addEventListener('click',aCaso);
+/* Costanza: serie di giorni, calendario, numero sull'icona */
+const GK='piante-giorni';
+const chiaveG=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+function giorni(){try{const g=JSON.parse(localStorage.getItem(GK)||'null');if(g)return g}catch(e){}
+  const g={};for(const v of Object.values(S)){if(v&&v.t){const k=chiaveG(new Date(v.t));g[k]=g[k]||{r:0,i:0};g[k].r++}}
+  try{localStorage.setItem(GK,JSON.stringify(g))}catch(e){}return g}
+function registraGiorno(imparata){const g=giorni(),k=chiaveG(new Date());g[k]=g[k]||{r:0,i:0};g[k].r++;if(imparata)g[k].i++;try{localStorage.setItem(GK,JSON.stringify(g))}catch(e){}}
+function serieAttuale(g){let n=0;const d=new Date();if(!g[chiaveG(d)])d.setDate(d.getDate()-1);while(g[chiaveG(d)]&&g[chiaveG(d)].r>0){n++;d.setDate(d.getDate()-1)}return n}
+function costanza(){const g=giorni(),n=serieAttuale(g),oggi=new Date(),fatto=!!g[chiaveG(oggi)];
+  $('serie').innerHTML=n?`<b>${n}</b><span>${n===1?'giorno':'giorni di fila'}${fatto?'':' · ripassa oggi per non interrompere la serie'}</span>`:'<span>Nessuna serie in corso: ripassa oggi per iniziarne una.</span>';
+  const lun=new Date(oggi);lun.setHours(12,0,0,0);lun.setDate(lun.getDate()-((lun.getDay()+6)%7)-28);
+  let c='<i>L</i><i>M</i><i>M</i><i>G</i><i>V</i><i>S</i><i>D</i>',rs=0,is=0;const inizioSett=new Date(lun);inizioSett.setDate(inizioSett.getDate()+28);
+  for(let k=0;k<35;k++){const d=new Date(lun);d.setDate(lun.getDate()+k);const key=chiaveG(d),v=g[key],r=v?v.r:0;
+    if(d>=inizioSett&&v){rs+=v.r;is+=v.i||0}
+    const fut=d>oggi&&key!==chiaveG(oggi);const cl=fut?'fut':r>=25?'l3':r>=10?'l2':r>0?'l1':'';
+    c+=`<span class="${cl}${key===chiaveG(oggi)?' oggi':''}" title="${d.toLocaleDateString('it-IT',{day:'numeric',month:'short'})}: ${r} risposte"></span>`}
+  $('cal').innerHTML=c;
+  $('sett').textContent=`Questa settimana: ${rs} ${rs===1?'risposta':'risposte'}, ${is} ${is===1?'pianta imparata':'piante imparate'} bene.`;
+  const ok='setAppBadge' in navigator;$('badgeBtn').classList.toggle('hide',!ok||localStorage.getItem('piante-badge')==='1');
+  $('badgeInfo').classList.toggle('hide',!ok||localStorage.getItem('piante-badge')!=='1');
+  $('badgeInfo').textContent="Sull'icona compare quante piante ripassare entro oggi. Si aggiorna ogni volta che apri l'app."}
+function aggiornaBadge(){if(!('setAppBadge' in navigator)||localStorage.getItem('piante-badge')!=='1')return;
+  const fine=new Date();fine.setHours(23,59,59,999);const n=P.filter(p=>S[p.id]&&S[p.id].d<=fine.getTime()).length;
+  (n?navigator.setAppBadge(n):navigator.clearAppBadge()).catch(()=>{})}
+$('badgeBtn').addEventListener('click',async()=>{try{if(window.Notification&&Notification.permission!=='granted'){const r=await Notification.requestPermission();if(r!=='granted'){toast('Permesso negato: puoi darlo da Impostazioni › Notifiche');return}}
+  localStorage.setItem('piante-badge','1');aggiornaBadge();costanza();toast('Fatto: il numero comparirà sull’icona')}catch(e){toast('Su questo dispositivo non è disponibile')}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')aggiornaBadge()});
 /* Cerca al volo */
 const normq=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 function cercaApri(o){$('cerca').classList.toggle('hide',!o);if(o){$('cq').value='';cercaMostra();$('cq').focus()}}
@@ -550,7 +589,7 @@ function progress(){const secs=[['A','Appartamento'],['V','Vivaio'],['O','Ortagg
   const w=P.filter(p=>S[p.id]&&(S[p.id].l||0)>0&&(!cat||p.c===cat)).sort((a,b)=>(S[b.id].l-S[a.id].l)||(S[a.id].b-S[b.id].b)).slice(0,10);
   $('worst').innerHTML=w.length?w.map(p=>`<li><button data-w="${p.id}"><b>${esc(p.n)}</b><i>${esc(p.l)}</i><span class="n">${S[p.id].l} ${S[p.id].l===1?'errore':'errori'}</span></button></li>`).join(''):'<li class="meta">Ancora nessun errore registrato.</li>';
   $('worst').querySelectorAll('[data-w]').forEach(b=>b.addEventListener('click',()=>{const id=+b.dataset.w;openSet(false);if(mode!=='sfo')setMode('sfo');$('q').value='';$('weak').checked=false;$('mix').checked=false;cat='';document.querySelectorAll('[data-c]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.c===''));saveLocal();$('grp').value='';groups();L=filt();i=Math.max(0,L.findIndex(p=>p.id===id));showSfo();flip=true;render(L[i])}))}
-function openSet(o){if(o)progress();$('set').classList.toggle('hide',!o);$('gear').setAttribute('aria-expanded',o);if(o)$('closeSet').focus()}
+function openSet(o){if(o){progress();costanza()}$('set').classList.toggle('hide',!o);$('gear').setAttribute('aria-expanded',o);if(o)$('closeSet').focus()}
 $('gear').addEventListener('click',()=>{flagUI();openSet(true)});$('closeRep').addEventListener('click',()=>openRep(false));$('rep').addEventListener('click',e=>{if(e.target.id==='rep')openRep(false)});
 $('fcopy').addEventListener('click',()=>{const t=Object.values(REP).map(r=>`${r.n} (${r.l}), foto ${r.k+1}: ${r.r}`).join('\n');navigator.clipboard?.writeText(t).then(()=>toast('Elenco copiato'),()=>toast('Copia non riuscita'))});$('closeSet').addEventListener('click',()=>openSet(false));$('set').addEventListener('click',e=>{if(e.target.id==='set')openSet(false)});
 document.querySelectorAll('[data-m]').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.m)));
