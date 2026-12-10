@@ -1,0 +1,34 @@
+{
+  "it": {
+    "n": "Carpino nero",
+    "l": "Ostrya carpinifolia",
+    "f": "Betulaceae",
+    "c": "F",
+    "g": "Latifoglie",
+    "luce": "Sole o mezz'ombra",
+    "acqua": "Resiste bene alla siccità",
+    "temp": "Rustico, sopporta il gelo",
+    "o": "Boschi collinari e montani dell'Europa meridionale",
+    "car": "Foglie ovali doppiamente seghettate; frutti in grappoli penduli simili a luppolo; corteccia grigio-bruna che si sfalda in placche",
+    "prop": "Seme, dopo stratificazione invernale",
+    "cur": "Il legno durissimo era usato per attrezzi e carbone"
+  },
+  "en": {
+    "n": "Hop hornbeam",
+    "luce": "Sun or partial shade",
+    "acqua": "Tolerates drought well",
+    "temp": "Hardy, withstands frost",
+    "o": "Hill and mountain woods of southern Europe",
+    "car": "Oval, double-toothed leaves; drooping hop-like fruit clusters; grey-brown bark that flakes in plates",
+    "prop": "Seed, after winter stratification",
+    "cur": "Its very hard wood was used for tools and charcoal"
+  },
+  "foto": [
+    {"file": "/percorso/della/foto-intera.jpg", "autore": "Nome autore", "licenza": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:..."},
+    {"file": "/percorso/della/foto-dettaglio.jpg", "autore": "Nome autore", "licenza": "CC BY 4.0", "url": "https://www.inaturalist.org/photos/..."}
+  ],
+  "fioritura": [4, 5],
+  "coppie": [
+    {"con": "Carpinus betulus", "it": "Il carpino bianco ha corteccia liscia e frutti con brattee a tre lobi; il carpino nero ha corteccia a placche e frutti a grappolo come il luppolo", "en": "Hornbeam has smooth bark and fruit with three-lobed bracts; hop hornbeam has flaky bark and hop-like fruit clusters"}
+  ]
+}
