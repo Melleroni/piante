@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="versione" content="piante-v10">
 <meta name="theme-color" content="#F6F7F2">
 <script>try{if(localStorage.getItem('piante-stile')==='xp'){document.documentElement.classList.add('xp');document.querySelector('meta[name=theme-color]').content='#2E7D46'}}catch(e){}</script>
 <link rel="manifest" href="manifest.webmanifest">
@@ -48,6 +49,8 @@ button{cursor:pointer}
   <h1 class="ttl"><span id="ttl">Ripasso</span><small id="sub"></small></h1>
   <div style="display:flex;gap:6px;flex:none"><button class="gear" id="lens" aria-label="Cerca una pianta" title="Cerca"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg></button><button class="gear" id="dice" aria-label="Pianta a caso" title="Pianta a caso"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="15" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="9" r="1.2" fill="currentColor" stroke="none"/><circle cx="9" cy="15" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/></svg></button><button class="gear" id="gear" aria-label="Filtri e impostazioni" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg></button></div>
 </header>
+<div class="avviso hide" id="bkAvviso" role="status"><span id="bkAvT"></span><button id="bkAvSalva">Salva copia</button><button id="bkAvNo" aria-label="Più tardi">Domani</button></div>
+<button class="avviso nuova hide" id="nuovaV">Nuova versione dell'app: tocca per aggiornare</button>
 <div class="prog" title="Piante imparate bene"><i id="bar"></i></div>
 <style>
 .quick{display:flex;gap:6px;overflow-x:auto;padding:0 14px 10px;flex:none;scrollbar-width:none;-webkit-overflow-scrolling:touch}
@@ -251,6 +254,14 @@ html.xp .fback{color:#0046D5}
 .cris .nsn,.frow .nsn{color:var(--stamp);font-style:normal;font-size:13px}
 html.xp .nota{border-color:#7F9DB9}html.xp .nota textarea{border:1px solid #7F9DB9;border-radius:0;background:#fff}
 </style>
+<style>
+.avviso{order:-1;display:flex;align-items:center;gap:8px;margin:0 14px 8px;padding:8px 10px;border-radius:10px;background:#FFF4D6;border:1px solid #E8C86A;font-size:14px;line-height:1.3}
+.avviso span{flex:1}.avviso button{flex:none;min-height:36px;padding:0 10px;border-radius:8px;border:1px solid #C9A53E;background:#fff;font-weight:700;font-size:13px}
+.avviso #bkAvNo{font-weight:400;border-color:transparent;background:none;text-decoration:underline}
+.avviso.nuova{justify-content:center;width:calc(100% - 28px);background:var(--leaf);border:0;color:#fff;font-weight:700;min-height:40px}
+html.xp .avviso{margin:6px 10px 0;border-radius:0;background:#FFFFE1;border:1px solid #000}html.xp .avviso button{border-radius:3px;border:1px solid #003C74;background:linear-gradient(180deg,#fff,#ECEBE6 86%,#D6D0C5)}
+html.xp .avviso.nuova{background:#FFFFE1;color:#000;width:calc(100% - 20px)}
+</style>
 <div class="set hide" id="set">
   <div class="panel" role="dialog" aria-modal="true" aria-labelledby="setT">
     <div class="ph2"><h2 id="setT">Filtri e impostazioni</h2><button class="x" id="closeSet" aria-label="Chiudi">×</button></div>
@@ -293,6 +304,7 @@ html.xp .nota{border-color:#7F9DB9}html.xp .nota textarea{border:1px solid #7F9D
     <h3>Backup</h3>
     <p class="meta" style="margin:0">Salva una copia dei progressi in File o iCloud Drive: ti serve se togli l'app dalla Home o cambi telefono.</p>
     <p class="meta" id="bkInfo" style="margin:4px 0 0"></p>
+    <p class="meta" id="memInfo" style="margin:4px 0 0"></p>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="inst" id="bkSave">Salva copia</button><button class="inst" id="bkLoad" style="background:var(--leaf)">Ripristina</button></div>
     <input type="file" id="bkFile" accept=".json,application/json" hidden>
     <button class="inst hide" id="inst">Installa come app sul Mac</button>
@@ -314,7 +326,7 @@ var GEN={"Gesneriacee": "Gesneriads", "Fioriture invernali": "Winter-flowering p
 function enApplica(P){if(LANG!=='en')return;const F=['n','luce','acqua','temp','o','car','tox','prop','cur'];
   for(const p of P){const e=EN[p.id];if(!e)continue;p._it={g:p.g};for(const k of F){p._it[k]=p[k];if(e[k])p[k]=e[k]}p.g=GEN[p.g]||p.g}}
 (function(){if(LANG!=='en')return;document.documentElement.lang='en';
-const D={"Le mie note":"My notes","Famiglie":"Families","Famiglia":"Family","Tutte le famiglie":"All families","Stile":"Style","Moderno":"Modern","Ripasso":"Review","Sfoglia":"Browse","Collezione":"Collection","Tutte":"All","Appartamento":"Indoor","Vivaio":"Nursery","Ortaggi":"Crops","Forestali":"Forest","Ortaggi e agricoltura":"Vegetables and crops",
+const D={"Salva copia":"Back up now","Domani":"Tomorrow","Nuova versione dell'app: tocca per aggiornare":"New version available: tap to update","Aggiorno…":"Updating…","Le mie note":"My notes","Famiglie":"Families","Famiglia":"Family","Tutte le famiglie":"All families","Stile":"Style","Moderno":"Modern","Ripasso":"Review","Sfoglia":"Browse","Collezione":"Collection","Tutte":"All","Appartamento":"Indoor","Vivaio":"Nursery","Ortaggi":"Crops","Forestali":"Forest","Ortaggi e agricoltura":"Vegetables and crops",
 "Cerca una pianta":"Search for a plant","Cerca":"Search","Pianta a caso":"Random plant","Filtri e impostazioni":"Filters and settings","Piante imparate bene":"Plants learned well","Scelta rapida":"Quick choice",
 "Foto della pianta da riconoscere":"Photo of the plant to identify","Segnala foto":"Report photo","Segnalata":"Reported","Altra foto":"Other photo",
 "Tastiera: 1-4 per scegliere, Invio per andare avanti, F per l'altra foto":"Keyboard: 1-4 to choose, Enter to continue, F for the other photo",
@@ -456,7 +468,7 @@ function queue(){const now=Date.now(),F=filt();
   const q=[];let a=0,b=0;while(a<due.length||b<nw.length){for(let k=0;k<3&&a<due.length;k++)q.push(due[a++]);if(b<nw.length)q.push(nw[b++])}return q}
 function fmt(ms){if(ms<DAY)return Math.round(ms/MIN)+' min';const d=Math.round(ms/DAY);return d+(d===1?T(' giorno',' day'):T(' giorni',' days'))}
 function plan(id,q){const s=S[id]||{b:0};if(q===0)return {b:0,d:IV[0]};if(q===1){const b=Math.max(1,s.b);return {b,d:Math.max(DAY,IV[b]/2)}}const b=Math.min((s.b||0)+1,6);return {b,d:IV[b]}}
-function answer(q){if(mode!=='rip'||!flip||cardId==null)return;const id=cardId,now=Date.now(),isNew=!S[id],pl=plan(id,q),s=S[id]||{b:0,n:0,l:0};
+function answer(q){if(mode!=='rip'||!flip||cardId==null)return;const id=cardId,now=Date.now(),isNew=!S[id],pl=plan(id,q),s=S[id]||{b:0,n:0,l:0};registra(id,q,now);
   S[id]={b:pl.b,d:now+pl.d,n:(s.n||0)+1,l:(s.l||0)+(q===0?1:0),t:now};registraGiorno(pl.b>=3&&(s.b||0)<3);if(pl.b>=3)sblocca(id);if(quiz&&quiz.conf)S[id].x=quiz.conf;else if(s.x)S[id].x=s.x;put('c'+id,S[id]);
   if(isNew){if(meta.day!==today()){meta.day=today();meta.nuove=0}meta.nuove++;meta.t=now;put('meta',meta)}
   nextCard(false)}
@@ -484,7 +496,7 @@ function makeQuizBase(p){const s=S[p.id]||{n:0,b:0},r=rnd(p.id*7919+(s.n||0)*104
   if(d.length<3)d=d.concat(pickD(p,P.filter(o=>o.f===p.f&&o.id!==p.id&&!d.includes(o)),3-d.length,r));
   if(d.length<3)d=d.concat(pickD(p,P.filter(o=>o.c===p.c&&o.id!==p.id&&!d.includes(o)&&!d.some(x=>x.n===o.n)),3-d.length,r));
   const opts=[p,...d].sort(()=>r()-.5);return {type:'nome',q:'Che pianta è?',opts:opts.map(o=>({t:o.n,i:o.l,id:o.id})),ans:opts.indexOf(p),chosen:null}}
-function choose(k){if(!quiz||quiz.chosen!=null||mode!=='rip')return;quiz.chosen=k;flip=true;
+function choose(k){if(!quiz||quiz.chosen!=null||mode!=='rip')return;quiz.chosen=k;quiz.tc=Date.now();flip=true;
   if(k!==quiz.ans&&(quiz.type==='nome'||quiz.type==='foto')&&quiz.opts[k]&&quiz.opts[k].id!=null){const w=quiz.opts[k].id,s=S[cardId]||{};const x=(s.x||[]).filter(v=>v!==w);x.unshift(w);quiz.conf=x.slice(0,3)}
   render(P[cardId])}
 function nextCard(keep){const q=queue();
@@ -493,7 +505,7 @@ function nextCard(keep){const q=queue();
   stats();
   if(!p){cardId=null;showDone();return}
   $('done').classList.add('hide');$('card').classList.remove('hide');
-  const c=$('card');c.classList.add('fade');setTimeout(()=>{cmp=null;cardId=p.id;flip=false;quiz=qmode()==='attivo'?makeQuiz(p):null;cur=(S[p.id]?.n||0)%(p.np||1);render(p);c.classList.remove('fade')},140)}
+  const c=$('card');c.classList.add('fade');setTimeout(()=>{cmp=null;cardId=p.id;flip=false;tVista=Date.now();tGira=0;quiz=qmode()==='attivo'?makeQuiz(p):null;cur=(S[p.id]?.n||0)%(p.np||1);render(p);c.classList.remove('fade')},140)}
 function showDone(){const now=Date.now(),F=filt(),soon=F.filter(p=>S[p.id]&&S[p.id].d>now).sort((a,b)=>S[a.id].d-S[b.id].d)[0];
   $('card').classList.add('hide');const d=$('done');d.classList.remove('hide');$('mid').innerHTML='';
   const nuoveRest=F.filter(p=>!S[p.id]).length;
@@ -557,7 +569,7 @@ function griglia(){const fr=$('front'),vecchia=$('g4');
     g.innerHTML=quiz.opts.map((o,k)=>`<button data-g="${k}" aria-label="Foto ${k+1}"><img src="img/${o.id}a.jpg" alt=""><span>${k+1}</span></button>`).join('');
     g.addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b){e.stopPropagation();choose(+b.dataset.g)}});$('ph').appendChild(g)}
   else{fr.classList.remove('rev');vecchia?.remove()}}
-function doFlip(){const p=mode==='rip'?P[cardId]:L[i];if(!p)return;if(mode==='rip'&&quiz){if(quiz.chosen==null)return;}flip=!flip;render(p)}
+function doFlip(){const p=mode==='rip'?P[cardId]:L[i];if(!p)return;if(mode==='rip'&&quiz){if(quiz.chosen==null)return;}if(mode==='rip'&&!quiz&&!flip&&!tGira)tGira=Date.now();flip=!flip;render(p)}
 function altPhoto(){const p=mode==='rip'?P[cardId]:L[i];if(!p||(p.np||1)<2)return;cur=(cur+1)%p.np;render(p)}
 /* Gesti sulla foto: trascina di lato per cambiarla, due dita per ingrandire */
 (function(){
@@ -617,7 +629,7 @@ function showSfo(){stats();if(!L.length){$('card').classList.add('hide');$('done
   $('done').classList.add('hide');$('card').classList.remove('hide');const p=L[i];cmp=null;seen[p.id]=(seen[p.id]||0)+1;cur=((S[p.id]?.n||0)+seen[p.id]-1)%(p.np||1);flip=false;render(p)}
 function go(d){if(mode!=='sfo'||!L.length)return;const c=$('card');c.classList.add('fade');setTimeout(()=>{i=(i+d+L.length)%L.length;showSfo();c.classList.remove('fade')},140)}
 /* Pianta a caso (in Sfoglia, non tocca i progressi) */
-function aCaso(){if(mode==='rip'){const F=filt().filter(p=>p.id!==cardId);if(!F.length)return;const p=F[Math.floor(Math.random()*F.length)];$('done').classList.add('hide');$('card').classList.remove('hide');const c=$('card');c.classList.add('fade');setTimeout(()=>{cmp=null;cardId=p.id;flip=false;quiz=qmode()==='attivo'?makeQuiz(p):null;cur=(S[p.id]?.n||0)%(p.np||1);render(p);c.classList.remove('fade')},140);return}if(mode!=='sfo')setMode('sfo');if(!L.length)return;const c=$('card');c.classList.add('fade');setTimeout(()=>{let k=Math.floor(Math.random()*L.length);if(L.length>1&&k===i)k=(k+1)%L.length;i=k;showSfo();c.classList.remove('fade')},140)}
+function aCaso(){if(mode==='rip'){const F=filt().filter(p=>p.id!==cardId);if(!F.length)return;const p=F[Math.floor(Math.random()*F.length)];$('done').classList.add('hide');$('card').classList.remove('hide');const c=$('card');c.classList.add('fade');setTimeout(()=>{cmp=null;cardId=p.id;flip=false;tVista=Date.now();tGira=0;quiz=qmode()==='attivo'?makeQuiz(p):null;cur=(S[p.id]?.n||0)%(p.np||1);render(p);c.classList.remove('fade')},140);return}if(mode!=='sfo')setMode('sfo');if(!L.length)return;const c=$('card');c.classList.add('fade');setTimeout(()=>{let k=Math.floor(Math.random()*L.length);if(L.length>1&&k===i)k=(k+1)%L.length;i=k;showSfo();c.classList.remove('fade')},140)}
 $('dice').addEventListener('click',aCaso);
 /* Collezione: piante sbloccate al livello 3 */
 const TK='piante-trofei';
@@ -636,6 +648,27 @@ function trofApri(o){$('trof').classList.toggle('hide',!o);if(!o)return;const t=
       :`<button class="no" data-t="${p.id}" aria-label="Pianta da scoprire"><span class="ph3">${SAGOMA}</span><b>N. ${String(p.id+1).padStart(4,'0')}</b></button>`).join('')+'</div>'}
   $('trofLista').innerHTML=html}
 $('trofBtn').addEventListener('click',()=>trofApri(true));
+/* Registro di ogni risposta del Ripasso: [id pianta, secondi, voto 0-2, tempo in decimi di secondo, tipo, scatola prima] */
+var tVista=0,tGira=0;
+function registra(id,q,now){try{const lg=JSON.parse(localStorage.getItem('piante-registro')||'[]');
+  const t=(quiz&&quiz.tc)||tGira||now,rt=tVista?Math.min(6000,Math.round((t-tVista)/100)):null;
+  lg.push([id,Math.round(now/1000),q,rt,quiz?(quiz.chosen<0?'n':(quiz.type||'q')):'a',(S[id]&&S[id].b)||0]);
+  if(lg.length>20000)lg.splice(0,lg.length-20000);localStorage.setItem('piante-registro',JSON.stringify(lg))}catch(e){}}
+/* Promemoria backup (7 giorni) */
+function bkPromemoria(){const b=$('bkAvviso');if(!b)return;const t=+localStorage.getItem('piante-ultimo-backup')||0,r=+localStorage.getItem('piante-bk-rimanda')||0,now=Date.now();
+  const usata=Object.keys(S).length>0||Object.keys(NOTE).length>0;
+  const giorni=t?Math.floor((now-t)/864e5):null;
+  if(!usata||(t&&giorni<7)||now<r){b.classList.add('hide');return}
+  $('bkAvT').textContent=t?T('Ultima copia dei progressi: '+giorni+' giorni fa.','Last progress backup: '+giorni+' days ago.'):T('Non hai ancora una copia dei progressi.','You have no progress backup yet.');
+  b.classList.remove('hide')}
+$('bkAvSalva').addEventListener('click',()=>{bkSalva().then(bkPromemoria)});
+$('bkAvNo').addEventListener('click',()=>{localStorage.setItem('piante-bk-rimanda',String(Date.now()+864e5));bkPromemoria()});
+bkPromemoria();
+/* Protezione dei dati */
+async function memoriaInfo(){const e=$('memInfo');if(!e)return;try{if(!navigator.storage||!navigator.storage.persisted){e.textContent='';return}
+  let p=await navigator.storage.persisted();if(!p&&navigator.storage.persist)p=await navigator.storage.persist();
+  e.textContent=p?T('Dati protetti: il telefono non li cancella per fare spazio.','Data protected: the phone will not delete it to free space.'):T('Dati non protetti: il telefono potrebbe cancellarli se manca spazio. Salva una copia spesso.','Data not protected: the phone may delete it if space runs low. Back up often.')}catch(x){e.textContent=''}}
+
 function noteLista(){const ids=Object.keys(NOTE).filter(id=>P[id]&&NOTE[id].trim()).sort((a,b)=>P[a].n.localeCompare(P[b].n,'it'));
   $('noteL').innerHTML=ids.length?ids.map(id=>`<button class="frow" data-nota="${id}"><b>${esc(P[id].n)}</b><i class="nsn">${esc(NOTE[id].slice(0,90))}</i></button>`).join(''):`<p class="meta" style="margin:0">${T('Ancora nessuna nota. Gira una carta e scrivi in "La mia nota".','No notes yet. Flip a card and write in "My note".')}</p>`}
 $('noteL').addEventListener('click',e=>{const b=e.target.closest('[data-nota]');if(b){openSet(false);apriScheda(P[+b.dataset.nota])}});
@@ -726,10 +759,10 @@ function bkInfo(){const t=+localStorage.getItem('piante-ultimo-backup')||0;$('bk
 async function bkSalva(){
   try{saveLocal()}catch(e){}
   const o={app:'planta-plantarum',v:1,data:new Date().toISOString(),chiavi:{}};
-  for(let k=0;k<localStorage.length;k++){const n=localStorage.key(k);if(n&&n.startsWith('piante-')&&n!=='piante-ultimo-backup')o.chiavi[n]=localStorage.getItem(n)}
+  for(let k=0;k<localStorage.length;k++){const n=localStorage.key(k);if(n&&n.startsWith('piante-')&&n!=='piante-ultimo-backup'&&n!=='piante-bk-rimanda')o.chiavi[n]=localStorage.getItem(n)}
   const d=new Date(),nome='planta-backup-'+d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'.json';
   const blob=new Blob([JSON.stringify(o)],{type:'application/json'});
-  const fatto=()=>{localStorage.setItem('piante-ultimo-backup',String(Date.now()));bkInfo();toast('Copia salvata')};
+  const fatto=()=>{localStorage.setItem('piante-ultimo-backup',String(Date.now()));bkInfo();try{bkPromemoria()}catch(e){}toast('Copia salvata')};
   try{const f=new File([blob],nome,{type:'application/json'});
     if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});fatto();return}}
   catch(e){if(e&&e.name==='AbortError')return}
@@ -770,7 +803,7 @@ function progress(){const secs=Object.entries(CAT).filter(([c])=>!cat||c===cat);
   const w=P.filter(p=>S[p.id]&&(S[p.id].l||0)>0&&(!cat||p.c===cat)).sort((a,b)=>(S[b.id].l-S[a.id].l)||(S[a.id].b-S[b.id].b)).slice(0,10);
   $('worst').innerHTML=w.length?w.map(p=>`<li><button data-w="${p.id}"><b>${esc(p.n)}</b><i>${esc(p.l)}</i><span class="n">${S[p.id].l} ${S[p.id].l===1?'errore':'errori'}</span></button></li>`).join(''):'<li class="meta">Ancora nessun errore registrato.</li>';
   $('worst').querySelectorAll('[data-w]').forEach(b=>b.addEventListener('click',()=>{const id=+b.dataset.w;openSet(false);if(mode!=='sfo')setMode('sfo');$('q').value='';$('weak').checked=false;$('mix').checked=false;cat='';document.querySelectorAll('[data-c]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.c===''));saveLocal();$('grp').value='';$('fam').value='';groups();L=filt();i=Math.max(0,L.findIndex(p=>p.id===id));showSfo();flip=true;render(L[i])}))}
-function openSet(o){if(o){progress();costanza();noteLista()}$('set').classList.toggle('hide',!o);$('gear').setAttribute('aria-expanded',o);if(o)$('closeSet').focus()}
+function openSet(o){if(o){progress();costanza();noteLista();memoriaInfo()}$('set').classList.toggle('hide',!o);$('gear').setAttribute('aria-expanded',o);if(o)$('closeSet').focus()}
 $('gear').addEventListener('click',()=>{flagUI();openSet(true)});$('closeRep').addEventListener('click',()=>openRep(false));$('rep').addEventListener('click',e=>{if(e.target.id==='rep')openRep(false)});
 $('fcopy').addEventListener('click',()=>{const t=Object.values(REP).map(r=>`${r.n} (${r.l}), foto ${r.k+1}: ${r.r}`).join('\n');navigator.clipboard?.writeText(t).then(()=>toast('Elenco copiato'),()=>toast('Copia non riuscita'))});$('closeSet').addEventListener('click',()=>openSet(false));$('set').addEventListener('click',e=>{if(e.target.id==='set')openSet(false)});
 document.querySelectorAll('[data-m]').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.m)));
@@ -823,6 +856,14 @@ html{-webkit-text-size-adjust:100%;touch-action:manipulation}
 (function(){
   if(!('serviceWorker' in navigator)||location.protocol==='file:')return;
   navigator.serviceWorker.register('sw.js').catch(()=>{});
+  const MIA=(document.querySelector('meta[name=versione]')||{}).content;
+  async function controlla(){if(!navigator.onLine)return;try{const v=(await (await fetch('versione.txt?t='+Date.now(),{cache:'no-store'})).text()).trim();
+    if(v&&MIA&&v!==MIA)document.getElementById('nuovaV').classList.remove('hide')}catch(e){}}
+  document.getElementById('nuovaV').addEventListener('click',async()=>{const b=document.getElementById('nuovaV');b.textContent='Aggiorno…';
+    try{const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}catch(e){}location.reload()});
+  window.addEventListener('load',()=>setTimeout(controlla,3000));
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')controlla()});
+
   if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
   const box=document.getElementById('offline');
   async function scarica(){
