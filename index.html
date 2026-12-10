@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="versione" content="piante-v25">
+<meta name="versione" content="piante-v26">
 <meta name="theme-color" content="#F6F7F2">
-<script>try{if(localStorage.getItem('piante-stile')==='xp'){document.documentElement.classList.add('xp');document.querySelector('meta[name=theme-color]').content='#2E7D46'}}catch(e){}</script>
+<script>var st=null;try{st=localStorage.getItem('piante-stile')}catch(e){}if(st!=='moderno'){document.documentElement.classList.add('xp');document.querySelector('meta[name=theme-color]').content='#2E7D46'}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icone/apple-touch-icon.png">
 <link rel="apple-touch-startup-image" media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="icone/avvio/avvio-640x1136.jpg">
@@ -385,7 +385,7 @@ html.xp .orgb,html.xp .orgbox img{border-radius:0}
     <h3>Lingua · Language</h3>
     <div class="seg" role="group" aria-label="Lingua · Language" id="langSeg"><button data-l="it">Italiano</button><button data-l="en">English</button></div>
     <h3>Stile</h3>
-    <div class="seg" role="group" aria-label="Stile" id="stileSeg"><button data-st="moderno">Moderno</button><button data-st="xp">Windows XP</button></div>
+    <div class="seg" role="group" aria-label="Stile" id="stileSeg"><button data-st="xp">Windows XP</button><button data-st="moderno">Moderno</button></div>
     <h3>Backup</h3>
     <p class="meta" style="margin:0">Salva una copia dei progressi nei file del telefono (o su iCloud Drive / Google Drive): ti serve se togli l'app dalla schermata Home o cambi telefono.</p>
     <p class="meta" id="bkInfo" style="margin:4px 0 0"></p>

@@ -84,7 +84,7 @@ Le parole **sottolineate a puntini** nelle schede (spata, brattea, ombrella…) 
 ## Impostazioni utili
 
 - **Lingua**: italiano o inglese.
-- **Stile**: moderno, oppure **Windows XP**.
+- **Stile**: **Windows XP**, oppure moderno.
 - **Risposta**: scelta multipla oppure autovalutazione.
 
 ---
