@@ -75,13 +75,15 @@ Ogni scheda famiglia ha:
 - **il pattern del fiore**: petali, stami, simmetria, ovario e frutto;
 - una **curiosità** e l'elenco delle sue piante nell'app.
 
-In cima all'elenco delle famiglie trovi tre strumenti:
+In cima all'elenco delle famiglie trovi cinque strumenti:
 
 | | |
 |---|---|
 | ▶ **Quiz: indovina la famiglia** | Vedi una foto e scegli la famiglia. Allena l'occhio più di qualsiasi elenco. |
 | 🔎 **Trova per caratteri** | Hai davanti una pianta sconosciuta? Rispondi solo a quello che vedi (foglie opposte? fusto quadrato? quanti petali?) e la lista delle famiglie si restringe. |
 | 📖 **Glossario botanico** | Le parole difficili, spiegate semplici, ognuna con una pianta d'esempio. |
+| 🪜 **Quiz a scalini** | Una foto, tre gradini: prima la famiglia, poi il genere, poi la specie. Come fanno i botanici. |
+| 🌳 **Albero delle famiglie** | Le famiglie messe in ordine di parentela, dai grandi gruppi agli ordini. Così vedi chi è cugino di chi. |
 
 Le parole **sottolineate a puntini** nelle schede (spata, brattea, ombrella…) si possono toccare: si apre la spiegazione.
 
@@ -93,6 +95,7 @@ Il bello arriva quando esci di casa.
 
 - Sul retro di ogni carta c'è **"L'ho vista oggi"**. Se vuoi, scrivi dove. Così tieni un piccolo diario delle piante incontrate.
 - In **Collezione** trovi **Da cercare questo mese**: le piante da esterno in fiore in questo periodo, così sai cosa cercare. I mesi sono indicativi, per l'Italia.
+- Nelle piante **Forestali** il retro ha anche **Da vicino**: tre foto di foglie, corteccia e frutto (o pigna, per le conifere). Sono i pezzi che guardi davvero quando sei nel bosco. Tocca una foto per vederla grande, con il nome di chi l'ha scattata.
 - Sempre sul retro c'è **La mia nota**: scrivi il tuo trucco per riconoscerla ("ha l'odore di limone", "foglie che sembrano di plastica"…). I trucchi che inventi tu si ricordano meglio.
 
 ---
