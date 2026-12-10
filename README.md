@@ -103,3 +103,4 @@ Proprio per questo, se togli l'app dalla schermata Home o cambi telefono **i pro
 - È un progetto **personale, senza scopo di lucro**.
 - Le schede sono scritte con l'aiuto di un'intelligenza artificiale e **non sono state controllate una per una**. Se trovi un errore, dimmelo.
 - Se una foto è brutta o sbagliata, sulla carta c'è il pulsante per **segnalarla**.
+- **Licenza**: codice [MIT](LICENSE), testi [CC BY 4.0](LICENSE-CONTENUTI.md). Puoi riusarli citando *Planta plantarum*. Le foto restano dei loro autori.
