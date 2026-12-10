@@ -16,7 +16,7 @@ Ciao! 🌱
 Questa è una piccola app che mi sono costruito per una passione: riconoscere le piante quando le incontro dal vero, in casa, in vivaio, nell'orto o nel bosco.
 Funziona come un mazzo di carte. Davanti c'è la foto, dietro il cartellino con il nome e tutto quello che serve sapere.
 
-Dentro ci sono **620 piante** divise in quattro sezioni: appartamento, vivaio, ortaggi e agricoltura, forestali. Ci sono anche le **127 famiglie** a cui appartengono.
+Dentro ci sono **620 piante** divise in quattro sezioni, con un nome latino da erbario: **Casa** (*Domus*), **Giardino** (*Hortus*), **Campi** (*Ager*) e **Bosco** (*Silva*). Gli alberi esotici che si vedono nei parchi italiani, come sequoie, ginkgo e araucaria, stanno in Giardino, nel gruppo «Alberi da parco». Ci sono anche le **127 famiglie** a cui appartengono.
 
 Funziona su **iPhone e Android**, anche senza internet, e non chiede né account né soldi.
 
@@ -47,7 +47,7 @@ Basta aprirla dal browser e aggiungerla alla schermata Home. Da lì si apre come
 ## 🃏 Come si usa
 
 ### Il primo giorno
-1. Scegli la **sezione** che ti interessa in alto: Appartamento, Vivaio, Ortaggi o Forestali. Puoi anche lasciare "Tutte".
+1. Scegli la **sezione** che ti interessa in alto: Casa, Giardino, Campi o Bosco. Puoi anche lasciare "Tutte".
 2. Vai su **Ripasso**: l'app ti propone qualche pianta nuova al giorno (10 all'inizio, si cambia nelle impostazioni).
 3. Guarda la foto e prova a indovinare. Poi **tocca la carta** per girarla, oppure scegli tra le quattro risposte.
 4. Dì all'app com'è andata: **Sbagliata**, **Difficile** o **Giusta**.
@@ -95,7 +95,7 @@ Il bello arriva quando esci di casa.
 
 - Sul retro di ogni carta c'è **"L'ho vista oggi"**. Se vuoi, scrivi dove. Così tieni un piccolo diario delle piante incontrate.
 - In **Collezione** trovi **Da cercare questo mese**: le piante da esterno in fiore in questo periodo, così sai cosa cercare. I mesi sono indicativi, per l'Italia.
-- Nelle piante **Forestali** il retro ha anche **Da vicino**: tre foto di foglie, corteccia e frutto (o pigna, per le conifere). Sono i pezzi che guardi davvero quando sei nel bosco. Tocca una foto per vederla grande, con il nome di chi l'ha scattata.
+- Nelle piante del **Bosco** e negli alberi da parco il retro ha anche **Da vicino**: tre foto di foglie, corteccia e frutto (o pigna, per le conifere). Sono i pezzi che guardi davvero quando sei nel bosco. Tocca una foto per vederla grande, con il nome di chi l'ha scattata.
 - Sempre sul retro c'è **La mia nota**: scrivi il tuo trucco per riconoscerla ("ha l'odore di limone", "foglie che sembrano di plastica"…). I trucchi che inventi tu si ricordano meglio.
 
 ---
