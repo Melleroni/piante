@@ -121,7 +121,7 @@ Proprio per questo, se togli l'app dalla schermata Home o cambi telefono **i pro
 
 - Le foto vengono da **Wikimedia Commons** e **iNaturalist**. Grazie a chi le ha scattate: i diritti restano loro.
 - È un progetto **personale, senza scopo di lucro**.
-- Le schede sono scritte con l'aiuto di un'intelligenza artificiale e **non sono state controllate una per una**. Se trovi un errore, dimmelo. Per tossicità e cure, controlla sempre una fonte seria, soprattutto con bambini e animali in casa.
+- Le schede sono scritte con l'aiuto di un'intelligenza artificiale e **non sono state controllate una per una**. Se trovi un errore, dimmelo. Per le cure, controlla sempre una fonte seria. L'app non dice se una pianta è tossica: con bambini e animali in casa, informati altrove.
 - Se una foto è brutta o sbagliata, sulla carta c'è il pulsante per **segnalarla**.
 
 <p align="center"><sub>Fatta con carta, inchiostro e un po' di codice 🌱<br>Buone passeggiate!</sub></p>
