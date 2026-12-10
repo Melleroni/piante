@@ -1,9 +1,9 @@
 // Cache offline della web app "Flashcard piante".
 // Pagina: prima dalla rete (così arrivano gli aggiornamenti), se offline dalla cache.
 // Foto e icone: prima dalla cache (non cambiano).
-const VERSIONE = 'piante-v14';
+const VERSIONE = 'piante-v15';
 const BASE = ['./', 'index.html', 'manifest.webmanifest', 'foto.txt',
-  'icone/apple-touch-icon.png', 'icone/icon-192.png', 'icone/icon-512.png'];
+  'icone/apple-touch-icon.png', 'icone/icon-192.png', 'icone/icon-512.png', 'icone/icon-maskable-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSIONE).then(c => c.addAll(BASE)).then(() => self.skipWaiting()));

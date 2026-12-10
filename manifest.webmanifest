@@ -1,12 +1,19 @@
 {
+  "id": "./",
   "name": "Planta plantarum",
   "short_name": "Planta",
+  "description": "Flashcard per imparare a riconoscere 620 piante, anche senza rete.",
   "lang": "it",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#F6F7F2",
   "theme_color": "#F6F7F2",
+  "categories": [
+    "education",
+    "books"
+  ],
   "icons": [
     {
       "src": "icone/icon-192.png",
@@ -17,6 +24,12 @@
       "src": "icone/icon-512.png",
       "sizes": "512x512",
       "type": "image/png"
+    },
+    {
+      "src": "icone/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
