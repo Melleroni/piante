@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="versione" content="piante-v23">
+<meta name="versione" content="piante-v24">
 <meta name="theme-color" content="#F6F7F2">
 <script>try{if(localStorage.getItem('piante-stile')==='xp'){document.documentElement.classList.add('xp');document.querySelector('meta[name=theme-color]').content='#2E7D46'}}catch(e){}</script>
 <link rel="manifest" href="manifest.webmanifest">
@@ -261,7 +261,7 @@ html.xp .nota{border-color:#7F9DB9}html.xp .nota textarea{border:1px solid #7F9D
 .avviso span{flex:1}.avviso button{flex:none;min-height:36px;padding:0 10px;border-radius:8px;border:1px solid #C9A53E;background:#fff;font-weight:700;font-size:13px}
 .avviso #bkAvNo{font-weight:400;border-color:transparent;background:none;text-decoration:underline}
 .avviso.nuova{justify-content:center;width:calc(100% - 28px);background:var(--leaf);border:0;color:#fff;font-weight:700;min-height:40px}
-html.xp .avviso{margin:6px 10px 0;border-radius:0;background:#FFFFE1;border:1px solid #000}html.xp .avviso button{border-radius:3px;border:1px solid #003C74;background:linear-gradient(180deg,#fff,#ECEBE6 86%,#D6D0C5)}
+html.xp .avviso{margin:6px 10px 0;border-radius:0;background:#FFFFE1;border:1px solid #000}html.xp .avviso button{border-radius:3px;border:1px solid #003C74;background:var(--xpbtn)}
 html.xp .avviso.nuova{background:#FFFFE1;color:#000;width:calc(100% - 20px)}
 </style>
 <style>
@@ -274,7 +274,7 @@ html.xp .avviso.nuova{background:#FFFFE1;color:#000;width:calc(100% - 20px)}
 .fqo .ok{border-color:var(--leaf);background:#E3F0E6;color:var(--leaf)}.fqo .ko{border-color:var(--ko);background:#FBE9E5;color:var(--ko)}
 .fqo button:disabled{opacity:1}
 html.xp .fpat{border-radius:0;border-color:#7F9DB9}html.xp .fqimg{border-radius:0;border:1px solid #7F9DB9}
-html.xp .fqo button{border-radius:3px;border:1px solid #003C74;background:linear-gradient(180deg,#fff,#ECEBE6 86%,#D6D0C5)}
+html.xp .fqo button{border-radius:3px;border:1px solid #003C74;background:var(--xpbtn)}
 html.xp .fqo .ok{background:#E3F0E6;color:#1E6B1E}html.xp .fqo .ko{background:#FBE9E5;color:#B3261E}
 </style>
 <style>
@@ -293,7 +293,7 @@ html.xp .glp{border-radius:8px;background:#FFFFE1;border:1px solid #000}
 .vbtn{flex:none;min-height:40px;border-radius:8px;border:0;background:var(--leaf);color:#fff;font-weight:700;padding:0 12px;font-size:14px}
 .vnote{font-size:12px;color:var(--mut)}
 html.xp .vista{border-color:#7F9DB9}html.xp .vluogo{border:1px solid #7F9DB9;border-radius:0;background:#fff}
-html.xp .vbtn{border-radius:3px;border:1px solid #003C74;background:linear-gradient(180deg,#fff,#ECEBE6 86%,#D6D0C5);color:#000}
+html.xp .vbtn{border-radius:3px;border:1px solid #003C74;background:var(--xpbtn);color:#000}
 </style>
 <style>
 .kq{margin:10px 0 0}.kq p{margin:0 0 5px;font-weight:700;font-size:15px}
@@ -1119,13 +1119,13 @@ html{-webkit-text-size-adjust:100%;touch-action:manipulation}
 <style>
 /* Stile "Windows XP" (blu classico): attivo con la classe xp su <html> */
 .win{display:contents}.top,.prog{order:-1}.stage,.ctl,.keys{order:1}
-html.xp{--xpbar:linear-gradient(180deg,#0997FF 0%,#0053EE 8%,#0050EE 40%,#0066FF 88%,#0066FF 93%,#005BFF 95%,#003DD7 96%,#003DD7 100%);--xpbtn:linear-gradient(180deg,#fff 0%,#ECEBE6 86%,#D6D0C5 100%);--xpdown:linear-gradient(180deg,#CDCAC3 0%,#E3E3DB 8%,#E5E5DE 94%,#F2F2F1 100%);--paper:#ECE9D8;--line:#7F9DB9;--soft:#F4F3EE;--leaf:#2E8B32;--stamp:#0046D5}
+html.xp{--xpbar:linear-gradient(180deg,#0997FF 0%,#0053EE 8%,#0050EE 40%,#0066FF 88%,#0066FF 93%,#005BFF 95%,#003DD7 96%,#003DD7 100%);--xpbtn:linear-gradient(180deg,#fff 0%,#F1F4FA 86%,#D5DEEE 100%);--xpdown:linear-gradient(180deg,#C4CEE0 0%,#DCE3F0 8%,#DFE6F2 94%,#F0F3F9 100%);--paper:#E3ECFC;--line:#7F9DB9;--soft:#EEF3FD;--leaf:#2E8B32;--stamp:#0046D5}
 html.xp body{background:#2E7D46;font-size:15px}
 html.xp body *{font-family:Tahoma,Verdana,"Segoe UI",sans-serif!important}
 html.xp .lat,html.xp .cmp .l,html.xp .opts button i,html.xp .cris i,html.xp .worst i{font-style:italic}
 html.xp .app{padding-bottom:0}
 /* finestra principale */
-html.xp .win{display:flex;flex-direction:column;flex:1;min-height:0;margin:6px 6px 6px;padding:0 3px 3px;border-radius:8px 8px 0 0;overflow:hidden;background:linear-gradient(#ECE9D8,#ECE9D8) content-box,linear-gradient(#0054E3,#0054E3) border-box;box-shadow:2px 3px 10px rgb(0 0 0/.45)}
+html.xp .win{display:flex;flex-direction:column;flex:1;min-height:0;margin:6px 6px 6px;padding:0 3px 3px;border-radius:8px 8px 0 0;overflow:hidden;background:linear-gradient(180deg,#E3ECFC,#C6D7F7) content-box,linear-gradient(#0054E3,#0054E3) border-box;box-shadow:2px 3px 10px rgb(0 0 0/.45)}
 html.xp .top{margin:0 -3px;padding:4px 5px 4px 9px;background:var(--xpbar);gap:6px}
 html.xp .ttl{color:#fff;font-size:17px!important;font-weight:700;text-shadow:1px 1px #0F1089;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:baseline;gap:8px}
 html.xp .ttl::before{content:"";flex:none;width:18px;height:18px;align-self:center;background:url(icone/favicon.png) center/cover;border-radius:3px}
@@ -1167,7 +1167,7 @@ html.xp .quick .trofb{border-color:#1B48B0;color:#fff;font-weight:400}
 html.xp .quick .sep{width:2px;background:#1A3F9A;box-shadow:1px 0 #4C8CEB;margin:4px 3px}
 /* pannelli come finestre di dialogo */
 html.xp .set{background:rgb(0 0 0/.3)}
-html.xp .panel{background:#ECE9D8;border:3px solid #0054E3;border-bottom:0;border-radius:8px 8px 0 0;padding:0 14px calc(22px + env(safe-area-inset-bottom))}
+html.xp .panel{background:#E3ECFC;border:3px solid #0054E3;border-bottom:0;border-radius:8px 8px 0 0;padding:0 14px calc(22px + env(safe-area-inset-bottom))}
 html.xp .ph2{position:sticky;top:0;z-index:3;margin:0 -14px 12px;padding:4px 5px 4px 10px;background:var(--xpbar)}
 html.xp .ph2 h2{color:#fff;font-size:16px;font-weight:700;text-shadow:1px 1px #0F1089}
 html.xp .x{width:36px;height:36px;flex:none;border-radius:4px;border:1.5px solid #fff;background:linear-gradient(180deg,#F0946E 0%,#DC5A35 45%,#C23A1E 100%);color:#fff;font-weight:700;font-size:22px;line-height:1}
