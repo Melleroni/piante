@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#F6F7F2">
+<script>try{if(localStorage.getItem('piante-stile')==='xp'){document.documentElement.classList.add('xp');document.querySelector('meta[name=theme-color]').content='#2E7D46'}}catch(e){}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icone/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icone/favicon.png">
@@ -42,6 +43,7 @@ button{cursor:pointer}
 .prog{margin:0 18px 10px;height:4px;background:var(--line);border-radius:4px;overflow:hidden}
 .prog i{display:block;height:100%;width:0;background:var(--leaf);transition:width .4s}
 </style>
+<div class="win">
 <header class="top">
   <h1 class="ttl"><span id="ttl">Ripasso</span><small id="sub"></small></h1>
   <div style="display:flex;gap:6px;flex:none"><button class="gear" id="lens" aria-label="Cerca una pianta" title="Cerca"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg></button><button class="gear" id="dice" aria-label="Pianta a caso" title="Pianta a caso"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="15" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="9" r="1.2" fill="currentColor" stroke="none"/><circle cx="9" cy="15" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/></svg></button><button class="gear" id="gear" aria-label="Filtri e impostazioni" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg></button></div>
@@ -55,7 +57,7 @@ button{cursor:pointer}
 .quick [data-m][aria-pressed=true]{background:var(--leaf);border-color:var(--leaf)}
 .quick .sep{flex:none;width:1.5px;background:var(--line);margin:5px 3px}
 </style>
-<nav class="quick" aria-label="Scelta rapida"><button data-m="rip" aria-pressed="true">Ripasso</button><button data-m="sfo" aria-pressed="false">Sfoglia</button><button id="trofBtn" class="trofb">Collezione</button><span class="sep" aria-hidden="true"></span><button data-c="" aria-pressed="true">Tutte</button><button data-c="A" aria-pressed="false">Appartamento</button><button data-c="V" aria-pressed="false">Vivaio</button><button data-c="O" aria-pressed="false">Ortaggi</button><button data-c="F" aria-pressed="false">Forestali</button></nav>
+
 
 <style>
 .stage{flex:1;min-height:0;padding:0 14px;display:flex;flex-direction:column}
@@ -137,6 +139,8 @@ button{cursor:pointer}
 </style>
 <section class="ctl" id="mid"></section>
 <p class="keys">Tastiera: 1-4 per scegliere, Invio per andare avanti, F per l'altra foto</p>
+</div>
+<nav class="quick" aria-label="Scelta rapida"><button data-m="rip" aria-pressed="true">Ripasso</button><button data-m="sfo" aria-pressed="false">Sfoglia</button><button id="trofBtn" class="trofb">Collezione</button><span class="sep" aria-hidden="true"></span><button data-c="" aria-pressed="true">Tutte</button><button data-c="A" aria-pressed="false">Appartamento</button><button data-c="V" aria-pressed="false">Vivaio</button><button data-c="O" aria-pressed="false">Ortaggi</button><button data-c="F" aria-pressed="false">Forestali</button></nav>
 </div>
 
 <style>
@@ -252,6 +256,8 @@ button{cursor:pointer}
     <p class="meta" id="sync">Progressi salvati solo su questo telefono</p>
     <h3>Lingua · Language</h3>
     <div class="seg" role="group" aria-label="Lingua · Language" id="langSeg"><button data-l="it">Italiano</button><button data-l="en">English</button></div>
+    <h3>Stile</h3>
+    <div class="seg" role="group" aria-label="Stile" id="stileSeg"><button data-st="moderno">Moderno</button><button data-st="xp">Windows XP</button></div>
     <h3>Backup</h3>
     <p class="meta" style="margin:0">Salva una copia dei progressi in File o iCloud Drive: ti serve se togli l'app dalla Home o cambi telefono.</p>
     <p class="meta" id="bkInfo" style="margin:4px 0 0"></p>
@@ -274,7 +280,7 @@ var GEN={"Agrumi":"Citrus","Agrumi in vaso":"Potted citrus","Alberi da frutto":"
 function enApplica(P){if(LANG!=='en')return;const F=['n','luce','acqua','temp','o','car','tox','prop','cur'];
   for(const p of P){const e=EN[p.id];if(!e)continue;p._it={g:p.g};for(const k of F){p._it[k]=p[k];if(e[k])p[k]=e[k]}p.g=GEN[p.g]||p.g}}
 (function(){if(LANG!=='en')return;document.documentElement.lang='en';
-const D={"Ripasso":"Review","Sfoglia":"Browse","Collezione":"Collection","Tutte":"All","Appartamento":"Indoor","Vivaio":"Nursery","Ortaggi":"Crops","Forestali":"Forest","Ortaggi e agricoltura":"Vegetables and crops",
+const D={"Stile":"Style","Moderno":"Modern","Ripasso":"Review","Sfoglia":"Browse","Collezione":"Collection","Tutte":"All","Appartamento":"Indoor","Vivaio":"Nursery","Ortaggi":"Crops","Forestali":"Forest","Ortaggi e agricoltura":"Vegetables and crops",
 "Cerca una pianta":"Search for a plant","Cerca":"Search","Pianta a caso":"Random plant","Filtri e impostazioni":"Filters and settings","Piante imparate bene":"Plants learned well","Scelta rapida":"Quick choice",
 "Foto della pianta da riconoscere":"Photo of the plant to identify","Segnala foto":"Report photo","Segnalata":"Reported","Altra foto":"Other photo",
 "Tastiera: 1-4 per scegliere, Invio per andare avanti, F per l'altra foto":"Keyboard: 1-4 to choose, Enter to continue, F for the other photo",
@@ -672,6 +678,7 @@ function bkCarica(file){
     location.reload()};
   r.readAsText(file)}
 $('bkSave').addEventListener('click',bkSalva);
+(function(){const h=document.documentElement,m=document.querySelector('meta[name=theme-color]'),bs=document.querySelectorAll('[data-st]');function seg(){const x=h.classList.contains('xp');bs.forEach(b=>b.setAttribute('aria-pressed',(b.dataset.st==='xp')===x))}seg();bs.forEach(b=>b.addEventListener('click',()=>{const x=b.dataset.st==='xp';h.classList.toggle('xp',x);if(m)m.content=x?'#2E7D46':'#F6F7F2';try{localStorage.setItem('piante-stile',x?'xp':'moderno')}catch(e){}seg()}))})();
 document.querySelectorAll('[data-l]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.l===LANG);b.addEventListener('click',()=>{if(b.dataset.l===LANG)return;try{localStorage.setItem('piante-lingua',b.dataset.l)}catch(e){}location.reload()})});
 $('bkLoad').addEventListener('click',()=>$('bkFile').click());
 $('bkFile').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)bkCarica(f)});
@@ -773,5 +780,68 @@ html{-webkit-text-size-adjust:100%;touch-action:manipulation}
   if(navigator.onLine)window.addEventListener('load',()=>setTimeout(scarica,1500));
 })();
 </script>
+<style>
+/* Stile "Windows XP" (blu classico): attivo con la classe xp su <html> */
+.win{display:contents}.top,.prog{order:-1}.stage,.ctl,.keys{order:1}
+html.xp{--xpbar:linear-gradient(180deg,#0997FF 0%,#0053EE 8%,#0050EE 40%,#0066FF 88%,#0066FF 93%,#005BFF 95%,#003DD7 96%,#003DD7 100%);--xpbtn:linear-gradient(180deg,#fff 0%,#ECEBE6 86%,#D6D0C5 100%);--xpdown:linear-gradient(180deg,#CDCAC3 0%,#E3E3DB 8%,#E5E5DE 94%,#F2F2F1 100%);--paper:#ECE9D8;--line:#7F9DB9;--soft:#F4F3EE;--leaf:#2E8B32;--stamp:#0046D5}
+html.xp body{background:#2E7D46;font-size:15px}
+html.xp body *{font-family:Tahoma,Verdana,"Segoe UI",sans-serif!important}
+html.xp .lat,html.xp .cmp .l,html.xp .opts button i,html.xp .cris i,html.xp .worst i{font-style:italic}
+html.xp .app{padding-bottom:0}
+/* finestra principale */
+html.xp .win{display:flex;flex-direction:column;flex:1;min-height:0;margin:6px 6px 6px;padding:0 3px 3px;border-radius:8px 8px 0 0;overflow:hidden;background:linear-gradient(#ECE9D8,#ECE9D8) content-box,linear-gradient(#0054E3,#0054E3) border-box;box-shadow:2px 3px 10px rgb(0 0 0/.45)}
+html.xp .top{margin:0 -3px;padding:4px 5px 4px 9px;background:var(--xpbar);gap:6px}
+html.xp .ttl{color:#fff;font-size:17px!important;font-weight:700;text-shadow:1px 1px #0F1089;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:baseline;gap:8px}
+html.xp .ttl::before{content:"";flex:none;width:18px;height:18px;align-self:center;background:url(icone/favicon.png) center/cover;border-radius:3px}
+html.xp .top .ttl,html.xp .ph2 h2{font-family:"Trebuchet MS",Tahoma,sans-serif!important}
+html.xp .ttl small{display:inline;color:#D7E5FF;font-size:12px;margin:0;font-weight:400;text-shadow:none;overflow:hidden;text-overflow:ellipsis}
+html.xp .gear{width:36px;height:36px;border-radius:4px;border:1.5px solid #fff;background:linear-gradient(180deg,#5EA0FF 0%,#2A6FF0 45%,#1957E0 100%);color:#fff;box-shadow:inset -1px -1px 2px rgb(0 0 60/.35)}
+html.xp .gear:active{background:linear-gradient(180deg,#1A4FC8,#3A7CF5)}
+/* barra di avanzamento */
+html.xp .prog{margin:8px 10px 6px;height:14px;background:#fff;border:1px solid #8E8F8F;border-radius:3px;padding:1px}
+html.xp .prog i{border-radius:2px;background:repeating-linear-gradient(90deg,transparent 0 8px,#fff 8px 10px),linear-gradient(180deg,#ACEDAD 0%,#7BE47D 14%,#4CDA50 28%,#2ED330 42%,#42D845 57%,#76E275 71%,#8FE791 85%,#fff 100%)}
+/* carta */
+html.xp .stage{padding:0 10px}
+html.xp .sheet,html.xp .done{border:1px solid #7F9DB9;border-radius:0;box-shadow:none;background:#fff}
+html.xp .strip{display:none}
+html.xp .photo{background:#fff}
+html.xp .foot{color:#444;font-size:12px}
+html.xp .back{border-color:#7F9DB9}
+html.xp .back .in{border-color:#7F9DB9}
+html.xp .lhd{border-color:#7F9DB9}
+html.xp .lat{font-size:clamp(22px,6vw,27px)}
+html.xp .ctl{padding:10px 10px 12px}
+html.xp .q{font-size:16px;font-weight:700}
+html.xp .keys{order:1;margin:0 0 6px}
+/* pulsanti XP */
+html.xp :is(.opts button,.b1,.b2,.seg button,.inst,.copy,.done button,.rlist button,.flag,.alt){background:var(--xpbtn)!important;border:1px solid #003C74!important;border-radius:3px!important;color:#000!important;box-shadow:none}
+html.xp :is(.opts button,.b1,.b2,.seg button,.inst,.copy,.done button,.rlist button,.flag,.alt):active{background:var(--xpdown)!important}
+html.xp .b2{box-shadow:inset 0 0 0 1px #CEE7FF,inset 0 0 0 2.5px #98B8EA}
+html.xp .bko{color:#B3261E!important}
+html.xp .seg button[aria-pressed=true]{background:var(--xpdown)!important;color:#0046D5!important;font-weight:700;box-shadow:inset 1px 1px 2px rgb(0 0 0/.25)}
+html.xp .flag.on{color:#0046D5!important;font-weight:700}
+html.xp .alt,html.xp .flag{height:32px}
+/* barra in basso, tipo barra delle applicazioni */
+html.xp .quick{order:2;margin:0;gap:4px;padding:5px 6px calc(5px + env(safe-area-inset-bottom));background:linear-gradient(180deg,#1F2F86 0,#3165C4 3%,#3682E5 6%,#4490E6 10%,#3883E5 12%,#2B71E0 15%,#2663DA 18%,#235BD6 20%,#2258D5 23%,#2157D6 38%,#245DDB 54%,#2562DF 86%,#245FDC 89%,#2158D4 92%,#1D4EC0 95%,#1941A5 98%)}
+html.xp .quick button{height:36px;border-radius:3px;border:1px solid #1B48B0;background:linear-gradient(180deg,#5A9BF7 0%,#3C81F3 12%,#3271E7 100%);color:#fff;font-size:13px;box-shadow:inset 1px 1px 0 rgb(255 255 255/.35)}
+html.xp .quick button[aria-pressed=true]{background:#1E52B7;border-color:#10357F;color:#fff;box-shadow:inset 1px 1px 3px rgb(0 0 0/.55);font-weight:700}
+html.xp .quick [data-m]{border-radius:3px 10px 10px 3px;font-style:italic;font-weight:700;background:linear-gradient(180deg,#5EBA5E 0%,#3C9C3C 45%,#2F862F 100%);border-color:#246B24;text-shadow:1px 1px #1C4F1C}
+html.xp .quick [data-m][aria-pressed=true]{background:linear-gradient(180deg,#2F862F,#46A846);border-color:#1C541C}
+html.xp .quick .trofb{border-color:#1B48B0;color:#fff;font-weight:400}
+html.xp .quick .sep{width:2px;background:#1A3F9A;box-shadow:1px 0 #4C8CEB;margin:4px 3px}
+/* pannelli come finestre di dialogo */
+html.xp .set{background:rgb(0 0 0/.3)}
+html.xp .panel{background:#ECE9D8;border:3px solid #0054E3;border-bottom:0;border-radius:8px 8px 0 0;padding:0 14px calc(22px + env(safe-area-inset-bottom))}
+html.xp .ph2{position:sticky;top:0;z-index:3;margin:0 -14px 12px;padding:4px 5px 4px 10px;background:var(--xpbar)}
+html.xp .ph2 h2{color:#fff;font-size:16px;font-weight:700;text-shadow:1px 1px #0F1089}
+html.xp .x{width:36px;height:36px;flex:none;border-radius:4px;border:1.5px solid #fff;background:linear-gradient(180deg,#F0946E 0%,#DC5A35 45%,#C23A1E 100%);color:#fff;font-weight:700;font-size:22px;line-height:1}
+html.xp .set.cerca{padding-top:env(safe-area-inset-top)}
+html.xp .cerca .panel{padding-top:0;border-radius:8px 8px 0 0;border-bottom:3px solid #0054E3;max-height:calc(100dvh - env(safe-area-inset-top))}
+html.xp .panel h3{color:#0046D5;font-size:13px}
+html.xp .panel select,html.xp .panel input[type=search]{border:1px solid #7F9DB9;border-radius:0;background:#fff}
+html.xp .stats div,html.xp .tgrid button{border:1px solid #7F9DB9;border-radius:0;background:#fff}
+html.xp .tsez{font-size:15px;font-weight:700}
+html.xp .toast{background:#FFFFE1;color:#000;border:1px solid #000;border-radius:8px;box-shadow:2px 2px 5px rgb(0 0 0/.35)}
+</style>
 </body>
 </html>
