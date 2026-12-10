@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="versione" content="piante-v16">
+<meta name="versione" content="piante-v17">
 <meta name="theme-color" content="#F6F7F2">
 <script>try{if(localStorage.getItem('piante-stile')==='xp'){document.documentElement.classList.add('xp');document.querySelector('meta[name=theme-color]').content='#2E7D46'}}catch(e){}</script>
 <link rel="manifest" href="manifest.webmanifest">
@@ -303,6 +303,13 @@ html.xp .kres{top:44px;border-radius:0;background:#FFFFE1;border:1px solid #000;
 <style>
 .dif{margin:-2px 0 10px;padding:8px 10px;border-left:3px solid var(--stamp);background:var(--soft);border-radius:0 8px 8px 0;font-size:15px;line-height:1.4}
 html.xp .dif{background:#FFFFE1;border:1px solid #000;border-left:3px solid #C00;border-radius:0}
+</style>
+<style>
+.scs{display:flex;align-items:center;gap:4px;margin:0 0 8px;flex-wrap:wrap}
+.scp{font-size:13px;font-weight:700;padding:3px 9px;border-radius:99px;border:1.5px solid var(--line);color:var(--mut)}
+.scp.ok{border-color:var(--leaf);color:var(--leaf);background:var(--soft)}.scp.ko{border-color:var(--ko);color:var(--ko)}
+.sca{color:var(--mut)}
+html.xp .scp{border-radius:0}
 </style>
 <div class="set hide" id="set">
   <div class="panel" role="dialog" aria-modal="true" aria-labelledby="setT">
@@ -756,6 +763,44 @@ function fqScegli(k){if(FQ.ch!=null)return;FQ.ch=k;FQ.tot++;const p=FQ.p,ok=FQ.o
   const st=fqStat(),v=st[p.f]||[0,0];v[1]++;if(ok)v[0]++;st[p.f]=v;try{localStorage.setItem('piante-famquiz',JSON.stringify(st))}catch(e){}
   fqMostra();const r=$('famC').querySelector('.res');if(r)r.scrollIntoView({block:'nearest'})}
 
+/* Quiz a scalini: famiglia → genere → specie */
+let SC={};
+const gen=p=>p.l.split(' ')[0];
+function scMesci(a){return a.sort(()=>Math.random()-.5)}
+function scAltri(p,modo,quanti){const chiave=modo==='f'?(x=>x.f):modo==='g'?gen:(x=>x.id);// valori diversi dal giusto, prima dai più vicini
+  const giusto=chiave(p),out=[];const add=arr=>{for(const x of scMesci(arr)){const v=chiave(x);if(v!==giusto&&!out.includes(v))out.push(v);if(out.length>=quanti)return}};
+  if(modo==='g'){add(P.filter(x=>x.f===p.f));if(out.length<quanti)add(P.filter(x=>x.c===p.c))}
+  else if(modo==='f'){add(P.filter(x=>x.c===p.c))}
+  else{add(P.filter(x=>gen(x)===gen(p)));if(out.length<quanti)add(P.filter(x=>x.f===p.f));if(out.length<quanti)add(P.filter(x=>x.c===p.c))}
+  return out.slice(0,quanti)}
+function scStat(){try{return JSON.parse(localStorage.getItem('piante-scalini')||'{"t":0,"r":[0,0,0]}')}catch(e){return {t:0,r:[0,0,0]}}}
+function scNuova(){const pool=P.filter(p=>!cat||p.c===cat);const p=pool[Math.floor(Math.random()*pool.length)];
+  SC={p,step:0,ch:null,k:(p.np>1&&Math.random()<.5)?'b':'a',max:P.filter(x=>gen(x)===gen(p)).length>1?2:1};scPrepara();scMostra()}
+function scPrepara(){const p=SC.p;
+  if(SC.step===0)SC.opts=scMesci([p.f,...scAltri(p,'f',3)]);
+  else if(SC.step===1)SC.opts=scMesci([gen(p),...scAltri(p,'g',3)]);
+  else{const ids=scAltri(p,'s',3);SC.opts=scMesci([p.id,...ids])}
+  SC.ch=null}
+function scGiusto(){const p=SC.p;return SC.step===0?p.f:SC.step===1?gen(p):p.id}
+function scEtichetta(v){if(SC.step===0)return esc(famIt(v));if(SC.step===1)return `<i>${esc(v)}</i>`;return esc(P[v].n)}
+function scMostra(){const p=SC.p,ch=SC.ch,g=SC.opts.indexOf(scGiusto()),st=scStat();
+  const dom=[T('1 · Di che famiglia è?','1 · Which family?'),T('2 · Di che genere?','2 · Which genus?'),T('3 · Quale specie?','3 · Which species?')][SC.step];
+  const passi=[0,1,2].slice(0,SC.max+1).map(k=>`<span class="scp ${k<SC.step||(k===SC.step&&ch!=null&&ch===g)?'ok':k===SC.step&&ch!=null?'ko':''}">${[T('Famiglia','Family'),T('Genere','Genus'),T('Specie','Species')][k]}</span>`).join('<span class="sca">›</span>');
+  const giusta=ch!=null&&ch===g,fine=ch!=null&&(!giusta||SC.step===SC.max);
+  $('famC').innerHTML=`<button class="fback" data-back="1">← ${T('Tutte le famiglie','All families')}</button>
+  <p class="meta" style="margin:0 0 6px">${T('Partite','Rounds')}: ${st.t} · ${T('arrivate in cima','reached the top')}: ${st.r[2]}${cat?' · '+esc(CAT[cat]||''):''}</p>
+  <div class="scs">${passi}</div>
+  <div class="fqimg"><img src="img/${p.id}${SC.k}.jpg" alt="${T('Foto della pianta','Plant photo')}"></div>
+  <p class="q" style="margin:10px 0 8px">${dom}</p>
+  <div class="fqo">${SC.opts.map((v,k)=>`<button data-sc="${k}" class="${ch==null?'':(k===g?'ok':(k===ch?'ko':''))}" ${ch!=null?'disabled':''}>${scEtichetta(v)}</button>`).join('')}</div>
+  ${ch==null?'':`<p class="res ${giusta?'':'ko'}" style="margin:10px 0 4px">${giusta?(SC.step===SC.max?T('In cima! ','Top step! ')+'🏆 ':T('Giusto! ','Right! ')):T('Era ','It was ')+scEtichetta(scGiusto()).replace(/<small[^>]*>|<\/small>/g,' ')}${fine?' · '+esc(p.n)+' (<i>'+esc(p.l)+'</i>)':''}</p>
+  ${SC.step===0&&!giusta?famPattern(p.f):''}
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">${fine?`<button class="inst" data-scnew="1">${T('Nuova pianta','New plant')}</button><button class="inst" style="background:var(--leaf)" data-t="${p.id}">${T('Apri la carta','Open the card')}</button>`:`<button class="inst" data-scup="1">${T('Sali: ','Climb: ')}${[T('il genere','the genus'),T('la specie','the species')][SC.step]} ›</button>`}</div>`}`;
+  $('famP').querySelector('.panel').scrollTop=0}
+function scScegli(k){if(SC.ch!=null)return;SC.ch=k;const ok=SC.opts[k]===scGiusto(),st=scStat();
+  if(SC.step===0)st.t++;if(ok)st.r[SC.step===SC.max?2:SC.step]++;try{localStorage.setItem('piante-scalini',JSON.stringify(st))}catch(e){}
+  scMostra();const r=$('famC').querySelector('.res');if(r)r.scrollIntoView({block:'nearest'})}
+
 /* Glossario: parole toccabili */
 let GLRE=null;
 function glRe(){if(GLRE)return GLRE;const forms=[];GLOS.forEach((x,i)=>(LANG==='en'?x.fe:x.f).forEach(w=>forms.push([w,i])));forms.sort((a,b)=>b[0].length-a[0].length);
@@ -815,7 +860,7 @@ function famApri(f){$('famP').classList.remove('hide');$('famP').querySelector('
 function famChiudi(){$('famP').classList.add('hide')}
 function famElenco(){const n={};P.forEach(p=>{n[p.f]=(n[p.f]||0)+1});const fs=Object.keys(n).sort((a,b)=>famIt(a).localeCompare(famIt(b),'it'));
   $('famT').textContent=T('Famiglie','Families');
-  $('famC').innerHTML=`<button class="inst fqstart" data-fqstart="1">▶ ${T('Quiz: indovina la famiglia','Quiz: guess the family')}</button><button class="inst fqstart" data-key="1" style="background:var(--ink)">🔎 ${T('Trova per caratteri','Find by characters')}</button><button class="inst fqstart" data-glos="1" style="background:var(--leaf)">📖 ${T('Glossario botanico','Botanical glossary')}</button><p class="meta" style="margin:8px 0 6px">${T(fs.length+' famiglie botaniche. Tocca una famiglia per la sua scheda.',fs.length+' plant families. Tap one to open it.')}</p>`+fs.map(f=>`<button class="frow" data-f="${esc(f)}"><b>${esc(famIt(f))}</b><i>${esc(f)}</i><span>${n[f]} ${n[f]===1?T('pianta','plant'):T('piante','plants')}</span></button>`).join('')}
+  $('famC').innerHTML=`<button class="inst fqstart" data-fqstart="1">▶ ${T('Quiz: indovina la famiglia','Quiz: guess the family')}</button><button class="inst fqstart" data-scstart="1" style="background:var(--stamp)">🪜 ${T('Quiz a scalini: famiglia, genere, specie','Step quiz: family, genus, species')}</button><button class="inst fqstart" data-key="1" style="background:var(--ink)">🔎 ${T('Trova per caratteri','Find by characters')}</button><button class="inst fqstart" data-glos="1" style="background:var(--leaf)">📖 ${T('Glossario botanico','Botanical glossary')}</button><p class="meta" style="margin:8px 0 6px">${T(fs.length+' famiglie botaniche. Tocca una famiglia per la sua scheda.',fs.length+' plant families. Tap one to open it.')}</p>`+fs.map(f=>`<button class="frow" data-f="${esc(f)}"><b>${esc(famIt(f))}</b><i>${esc(f)}</i><span>${n[f]} ${n[f]===1?T('pianta','plant'):T('piante','plants')}</span></button>`).join('')}
 function famScheda(f){const x=FAMIGLIE[f],ps=P.filter(p=>p.f===f),en=LANG==='en';
   $('famT').textContent=T('Famiglie','Families');
   const num=x?x.n.toLocaleString(en?'en':'it'):'';
@@ -832,7 +877,7 @@ function famStudia(f){cat='';document.querySelectorAll('[data-c]').forEach(x=>x.
 $('famBtn').addEventListener('click',()=>famApri());
 $('closeFam').addEventListener('click',famChiudi);
 $('famP').addEventListener('click',e=>{if(e.target.id==='famP'){famChiudi();return}
-  if(e.target.closest('[data-glos]')){glElenco();return}if(e.target.closest('[data-key]')){kElenco();$('famP').querySelector('.panel').scrollTop=0;return}if(e.target.closest('[data-kreset]')){KA={};kElenco();$('famP').querySelector('.panel').scrollTop=0;return}{const kb=e.target.closest('[data-kk]');if(kb){kScegli(kb.dataset.kk,kb.dataset.kv);return}}if(e.target.closest('[data-fqstart]')||e.target.closest('[data-fqnext]')){fqNuova();return}const q=e.target.closest('[data-fq]');if(q){fqScegli(+q.dataset.fq);return}
+  if(e.target.closest('[data-scstart]')||e.target.closest('[data-scnew]')){scNuova();return}if(e.target.closest('[data-scup]')){SC.step++;scPrepara();scMostra();return}{const sb=e.target.closest('[data-sc]');if(sb){scScegli(+sb.dataset.sc);return}}if(e.target.closest('[data-glos]')){glElenco();return}if(e.target.closest('[data-key]')){kElenco();$('famP').querySelector('.panel').scrollTop=0;return}if(e.target.closest('[data-kreset]')){KA={};kElenco();$('famP').querySelector('.panel').scrollTop=0;return}{const kb=e.target.closest('[data-kk]');if(kb){kScegli(kb.dataset.kk,kb.dataset.kv);return}}if(e.target.closest('[data-fqstart]')||e.target.closest('[data-fqnext]')){fqNuova();return}const q=e.target.closest('[data-fq]');if(q){fqScegli(+q.dataset.fq);return}
   const r=e.target.closest('[data-f]');if(r){famScheda(r.dataset.f);return}
   if(e.target.closest('[data-back]')){famElenco();return}
   const s=e.target.closest('[data-studia]');if(s){famStudia(s.dataset.studia);return}
